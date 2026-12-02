@@ -1,0 +1,11 @@
+import { Module } from '@nestjs/common';
+
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { AccessTokenGuard } from './guards/access-token.guard.js';
+
+@Module({
+  controllers: [AuthController],
+  providers: [AuthService, AccessTokenGuard],
+})
+export class AuthModule {}

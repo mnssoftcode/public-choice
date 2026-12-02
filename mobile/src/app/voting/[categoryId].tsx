@@ -1,0 +1,1 @@
+export { VotingScreen as default } from '../../screens/Voting/VotingScreen';
