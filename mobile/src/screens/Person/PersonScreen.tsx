@@ -12,8 +12,8 @@ import { AppScreen } from "../../components/ui/AppScreen";
 import { AppText } from "../../components/ui/AppText";
 import { AppCard } from "../../components/ui/AppCard";
 import { AppButton } from "../../components/ui/AppButton";
-import { AppBadge } from "../../components/ui/AppBadge";
 import { useAppTheme } from "../../theme/ThemeProvider";
+import { useGoBack } from '../../navigation/useGoBack';
 import {
   peopleApi,
   type PersonProfile,
@@ -74,6 +74,7 @@ function PersonProfileImage({
 }
 export function PersonScreen() {
   const router = useRouter();
+  const goBack = useGoBack('/(tabs)/rankings');
 
   const { slug, categoryId } = useLocalSearchParams<{
     slug: string;
@@ -286,7 +287,7 @@ export function PersonScreen() {
             title={`← ${activeCategory?.name ?? "Rankings"}`}
             size="small"
             variant="secondary"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
           />
 
           <View
@@ -337,7 +338,7 @@ export function PersonScreen() {
             </AppText>
           ) : (
             <AppText variant="bodySmall" tone="muted" style={styles.bio}>
-              We don't have a biography for this person yet.
+              We don&apos;t have a biography for this person yet.
             </AppText>
           )}
         </AppCard>

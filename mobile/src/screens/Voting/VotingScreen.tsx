@@ -15,6 +15,7 @@ import { AppProgressBar } from '../../components/ui/AppProgressBar';
 import { EmptyState } from '../../components/ui/EmptyState';
 
 import { useAppTheme } from '../../theme/ThemeProvider';
+import { useGoBack } from '../../navigation/useGoBack';
 
 import {
   categoriesApi,
@@ -75,6 +76,7 @@ function getLockProgress(vote: MyVote): number {
 
 export function VotingScreen() {
   const router = useRouter();
+  const goBack = useGoBack('/(tabs)');
 
   const { categoryId, pendingVotePersonSlug } =
     useLocalSearchParams<{
@@ -394,7 +396,7 @@ export function VotingScreen() {
             title="Back to Profile"
             variant="secondary"
             fullWidth
-            onPress={() => router.back()}
+            onPress={() => goBack()}
           />
         </View>
       </AppScreen>
@@ -426,7 +428,7 @@ export function VotingScreen() {
             title="← Back to Board"
             variant="secondary"
             size="small"
-            onPress={() => router.back()}
+            onPress={() => goBack()}
           />
 
           <AppText variant="mono" tone="muted">

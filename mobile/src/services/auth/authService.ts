@@ -63,6 +63,20 @@ export const authService = {
     });
   },
 
+  async updateCountryCode(countryCode: string): Promise<CurrentUserResponse> {
+    const token = await this.getAccessToken();
+
+    if (!token) {
+      throw new Error('Your anonymous session is unavailable.');
+    }
+
+    return apiRequest<CurrentUserResponse>('/auth/me/preferences', {
+      method: 'PATCH',
+      token,
+      body: { countryCode },
+    });
+  },
+
   async clearSession(): Promise<void> {
     await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
   },

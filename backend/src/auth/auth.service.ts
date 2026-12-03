@@ -57,6 +57,21 @@ export class AuthService {
     return { accessToken, tokenHash };
   }
 
+  async updateCountryCode(userId: string, countryCode: string) {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { countryCode },
+      select: {
+        id: true,
+        countryCode: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+
+    return { user };
+  }
+
   async createAnonymousAccount(dto: CreateAnonymousAccountDto) {
     const installationIdHash = this.hashInstallationId(
       dto.installationId,

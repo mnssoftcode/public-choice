@@ -127,10 +127,10 @@ export function SearchScreen() {
       <View style={styles.container}>
         {/* Heading */}
         <View style={styles.heading}>
-          <AppText variant="mono" tone="muted">
-            PUBLIC CHOICE DISCOVERY
+          <AppText variant="display">Find People & Categories</AppText>
+          <AppText variant="bodySmall" tone="secondary">
+            Search for someone or find a category to explore.
           </AppText>
-          <AppText variant="display">Global Search</AppText>
         </View>
 
         {/* Search pill */}
@@ -196,9 +196,9 @@ export function SearchScreen() {
             <View style={styles.section}>
               <View style={styles.sectionHeading}>
                 <AppText variant="bodyMedium" tone="secondary">
-                  CATEGORIES ({categoryTotal})
+                  Categories ({categoryTotal})
                 </AppText>
-                <AppBadge label="BOARDS" />
+
               </View>
 
               {loading ? (
@@ -237,7 +237,7 @@ export function SearchScreen() {
                               <AppBadge label="FEATURED" />
                             ) : (
                               <AppText variant="mono" tone="muted">
-                                RANKING BOARD
+                                CATEGORY
                               </AppText>
                             )}
 
@@ -266,8 +266,8 @@ export function SearchScreen() {
                           <View style={styles.categoryCardFooter}>
                             <AppText variant="mono" tone="muted">
                               {category.isFeatured
-                                ? 'FEATURED'
-                                : 'PUBLIC BOARD'}
+                                ? 'FEATURED CATEGORY'
+                                : 'CATEGORY'}
                             </AppText>
 
                             <AppText variant="mono" tone="muted">
@@ -286,14 +286,14 @@ export function SearchScreen() {
               )}
             </View>
 
-            {/* Personalities */}
+            {/* People */}
             <View style={styles.section}>
               <View style={styles.sectionHeading}>
                 <AppText variant="bodyMedium" tone="secondary">
-                  PERSONALITIES ({peopleTotal})
+                  People ({peopleTotal})
                 </AppText>
                 <AppText variant="mono" tone="muted">
-                  {normalizedQuery ? 'MATCHES' : 'GLOBAL RANKINGS'}
+                  {normalizedQuery ? 'MATCHES' : 'MOST-VOTED'}
                 </AppText>
               </View>
 

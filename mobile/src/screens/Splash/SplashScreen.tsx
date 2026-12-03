@@ -46,13 +46,11 @@ export default function SplashScreen() {
   return (
     <AppScreen scroll={false} contentContainerStyle={styles.screenContent}>
       <View style={styles.container}>
-        {/* Edition header */}
+        {/* A simple introduction to the three things people can do. */}
         <View style={styles.topBar}>
-          {/* <AppText variant="mono" tone="muted">
-            EDITION 2026
+          <AppText variant="mono" tone="muted">
+            DISCOVER · SUGGEST · VOTE
           </AppText>
-
-          <AppBadge label="ZERO-PII PROTOCOL" /> */}
         </View>
 
         {/* Brand introduction */}

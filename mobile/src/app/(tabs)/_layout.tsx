@@ -44,9 +44,9 @@ export default function TabLayout() {
 
         <TabTrigger name="propose" href="/(tabs)/propose" asChild>
           <FloatingTabButton
-            icon="add-circle-outline"
-            activeIcon="add-circle"
-            label="Propose"
+            icon="people-outline"
+            activeIcon="people"
+            label="Community"
           />
         </TabTrigger>
 
@@ -62,7 +62,7 @@ export default function TabLayout() {
           <FloatingTabButton
             icon="person-circle-outline"
             activeIcon="person-circle"
-            label="Identity"
+            label="Account"
           />
         </TabTrigger>
       </TabList>

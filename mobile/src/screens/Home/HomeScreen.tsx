@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { AppScreen } from '../../components/ui/AppScreen';
@@ -16,6 +17,7 @@ import { AppCard } from '../../components/ui/AppCard';
 import { AppAvatar } from '../../components/ui/AppAvatar';
 import { AppChip } from '../../components/ui/AppChip';
 import { AppBadge } from '../../components/ui/AppBadge';
+import { AppProgressBar } from '../../components/ui/AppProgressBar';
 
 import {
   categoriesApi,
@@ -27,6 +29,9 @@ import {
   peopleApi,
   type PersonWithCategories,
 } from '../../services/api/people';
+import { authService } from '../../services/auth/authService';
+import { votesApi } from '../../services/api/votes';
+import { proposalsApi, type Proposal } from '../../services/api/proposals';
 
 export function HomeScreen() {
   const router = useRouter();
@@ -45,6 +50,8 @@ export function HomeScreen() {
 
   const [totalPeople, setTotalPeople] = useState(0);
   const [totalCategories, setTotalCategories] = useState(0);
+  const [openProposals, setOpenProposals] = useState<Proposal[]>([]);
+  const [activeVoteCount, setActiveVoteCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +95,30 @@ export function HomeScreen() {
 
       setTrendingPeople(globalResponse.data);
       setTotalPeople(globalResponse.pagination.total);
+
+      // These account-specific sections are helpful but should never prevent
+      // the public Home content from loading if an optional request fails.
+      try {
+        const token = await authService.getAccessToken();
+        if (token) {
+          const [proposalResult, votesResult] = await Promise.allSettled([
+            proposalsApi.getAll(token, { page: 1, limit: 20 }),
+            votesApi.getMyVotes(token),
+          ]);
+
+          if (proposalResult.status === 'fulfilled') {
+            setOpenProposals(
+              proposalResult.value.data.filter((proposal) => proposal.status === 'OPEN'),
+            );
+          }
+
+          if (votesResult.status === 'fulfilled') {
+            setActiveVoteCount(votesResult.value.total);
+          }
+        }
+      } catch {
+        // Keep the public Home feed usable when account data is unavailable.
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -177,19 +208,9 @@ export function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitle}>
-            {/* <View style={styles.eyebrow}>
-              <View
-                style={[
-                  styles.liveDot,
-                  { backgroundColor: colors.textMuted },
-                ]}
-              />
-              <AppText variant="mono" tone="muted">
-                LIVE INDEX
-              </AppText>
-              <AppBadge label="LIVE" />
-            </View> */}
-
+            <AppText variant="caption" tone="muted">
+              COMMUNITY-POWERED RANKINGS
+            </AppText>
             <AppText variant="display">Public Choice</AppText>
           </View>
 
@@ -206,61 +227,80 @@ export function HomeScreen() {
                 { backgroundColor: colors.textMuted },
               ]}
             />
-            <AppText variant="mono">Anon ID</AppText>
+            <AppText variant="bodySmall">Your account</AppText>
           </Pressable>
         </View>
 
-        {/* Live statistics Bento */}
-        <View style={styles.statsRow}>
+        {/* Welcome and explain the three main actions. */}
+        <AppCard variant="muted" padding={18} style={styles.welcomeCard}>
+          <AppText variant="title">Your Voice. Your Choice.</AppText>
+          <AppText variant="bodySmall" tone="secondary">
+            Discover people, explore categories, and help shape community rankings through your votes.
+          </AppText>
+
+          <View style={styles.welcomeActions}>
+            <View style={styles.welcomeAction}>
+              <Ionicons name="person-add-outline" size={19} color={colors.textPrimary} />
+              <View style={styles.welcomeActionCopy}>
+                <AppText variant="bodyMedium">Suggest people</AppText>
+                <AppText variant="caption" tone="secondary">
+                  Introduce someone who deserves to be included.
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.welcomeAction}>
+              <Ionicons name="people-outline" size={19} color={colors.textPrimary} />
+              <View style={styles.welcomeActionCopy}>
+                <AppText variant="bodyMedium">Support suggestions</AppText>
+                <AppText variant="caption" tone="secondary">
+                  Help the community discover new people and categories.
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.welcomeAction}>
+              <Ionicons name="checkmark-circle-outline" size={19} color={colors.textPrimary} />
+              <View style={styles.welcomeActionCopy}>
+                <AppText variant="bodyMedium">Cast your vote</AppText>
+                <AppText variant="caption" tone="secondary">
+                  Choose who you support in each category.
+                </AppText>
+              </View>
+            </View>
+          </View>
+
+          <AppButton
+            title="Suggest a Person or Category"
+            size="small"
+            variant="outline"
+            onPress={() => router.push('/(tabs)/propose')}
+          />
+        </AppCard>
+
+        {/* Quick access to the main directories and voting activity. */}
+        <View style={styles.quickActions}>
           <Pressable
-            onPress={() => router.push('/(tabs)/rankings')}
-            style={[
-              styles.statTile,
-              styles.ballotsTile,
-              { backgroundColor: colors.surfaceElevated },
-            ]}
+            onPress={() => router.push('/categories')}
+            style={[styles.quickAction, { backgroundColor: colors.surfaceElevated }]}
           >
-            <AppText variant="mono" tone="muted">
-              People in Public Choice
-            </AppText>
-
-            <AppText variant="display" style={styles.statNumber}>
-              {totalPeople.toLocaleString()}
-            </AppText>
-
-            <AppText variant="bodyMedium" tone="secondary">
-              Global rankings →
-            </AppText>
+            <Ionicons name="grid-outline" size={20} color={colors.textPrimary} />
+            <AppText variant="caption">All Categories</AppText>
           </Pressable>
-
           <Pressable
-            onPress={() => router.push('/(tabs)/rankings')}
-            style={[
-              styles.statTile,
-              styles.proposalsTile,
-              { backgroundColor: colors.primary },
-            ]}
+            onPress={() => router.push('/people')}
+            style={[styles.quickAction, { backgroundColor: colors.surfaceElevated }]}
           >
-            <AppText
-              variant="mono"
-              style={{ color: colors.onPrimary }}
-            >
-              Categories
-            </AppText>
-
-            <AppText
-              variant="display"
-              style={{ color: colors.onPrimary }}
-            >
-              {totalCategories}
-            </AppText>
-
-            <AppText
-              variant="bodyMedium"
-              style={{ color: colors.onPrimary }}
-            >
-              Explore →
-            </AppText>
+            <Ionicons name="people-outline" size={20} color={colors.textPrimary} />
+            <AppText variant="caption">All People</AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/votes')}
+            style={[styles.quickAction, { backgroundColor: colors.surfaceElevated }]}
+          >
+            <Ionicons name="time-outline" size={20} color={colors.textPrimary} />
+            <AppText variant="caption">My Votes</AppText>
+            {activeVoteCount > 0 ? (
+              <AppBadge label={String(activeVoteCount)} />
+            ) : null}
           </Pressable>
         </View>
 
@@ -278,25 +318,23 @@ export function HomeScreen() {
               ]}
             >
               <AppText variant="monoMedium">
-                Featured Category
+                FEATURED CATEGORY
               </AppText>
             </View>
 
             <AppText variant="mono" tone="muted">
-              LIVE RANKINGS
+              COMMUNITY VOTES
             </AppText>
           </View>
 
           <View style={styles.featuredHeading}>
             <AppText variant="title">
-              {featuredCategory
-                ? `Global ${featuredCategory.name}`
-                : 'Global Leaderboard'}
+              {featuredCategory ? featuredCategory.name : 'Community Rankings'}
             </AppText>
 
             <AppText variant="bodySmall" tone="secondary">
               {featuredCategory?.description ??
-                'Explore global personalities ranked by community votes.'}
+                'Explore people ranked by votes from the Public Choice community.'}
             </AppText>
           </View>
 
@@ -356,14 +394,14 @@ export function HomeScreen() {
             </View>
           ) : (
             <AppText variant="bodySmall" tone="muted">
-              No ranked personalities are available in this board yet.
+              No people have received votes in this category yet.
             </AppText>
           )}
 
           <AppButton
             title={
               featuredCategory
-                ? `Open ${featuredCategory.name} Board →`
+                ? `Explore ${featuredCategory.name} →`
                 : 'Explore Rankings →'
             }
             fullWidth
@@ -380,115 +418,206 @@ export function HomeScreen() {
           <View style={styles.sectionHeader}>
             <AppText variant="subheading">Categories</AppText>
 
-            <Pressable onPress={() => router.push('/(tabs)/rankings')}>
+            <Pressable onPress={() => router.push('/categories')}>
               <AppText variant="bodyMedium">
-                All ({totalCategories}) →
+                See all ({totalCategories}) →
               </AppText>
             </Pressable>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalList}
-          >
-            {categories.map((category) => (
-              <AppChip
-                key={category.id}
-                label={category.name}
-                onPress={() => openCategory(category.slug)}
-              />
-            ))}
-          </ScrollView>
+          {categories.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+            >
+              {categories.map((category) => (
+                <AppChip
+                  key={category.id}
+                  label={category.name}
+                  onPress={() => openCategory(category.slug)}
+                />
+              ))}
+            </ScrollView>
+          ) : (
+            <AppText variant="bodySmall" tone="muted">
+              No categories are available yet.
+            </AppText>
+          )}
         </View>
 
         {/* Trending personalities */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <AppText variant="subheading">
-              Most-voted People
-            </AppText>
-
-            <AppText variant="mono" tone="muted">
-              GLOBAL RANK
-            </AppText>
+            <AppText variant="subheading">Most-voted People</AppText>
+            <Pressable onPress={() => router.push('/people')}>
+              <AppText variant="bodyMedium">See all ({totalPeople.toLocaleString()}) →</AppText>
+            </Pressable>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalList}
-          >
-            {trendingPeople.map((person) => (
-              <Pressable
-                key={person.id}
-                onPress={() =>
-                  openPerson(person.slug, person.categories[0]?.slug)
-                }
-              >
-                <AppCard padding={14} style={styles.trendingCard}>
-                  <View style={styles.trendingTop}>
-                    <AppAvatar name={person.name} imageUrl={person.imageUrl} size={40} />
+          {trendingPeople.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+            >
+              {trendingPeople.map((person) => (
+                <Pressable
+                  key={person.id}
+                  onPress={() =>
+                    openPerson(person.slug, person.categories[0]?.slug)
+                  }
+                >
+                  <AppCard padding={14} style={styles.trendingCard}>
+                    <View style={styles.trendingTop}>
+                      <AppAvatar name={person.name} imageUrl={person.imageUrl} size={40} />
 
-                    <AppText variant="mono" tone="muted">
-                      {person.rank ? `#${person.rank}` : '—'}
+                      <AppText variant="mono" tone="muted">
+                        {person.rank ? `#${person.rank}` : '—'}
+                      </AppText>
+                    </View>
+
+                    <AppText variant="bodyMedium" numberOfLines={1}>
+                      {person.name}
                     </AppText>
-                  </View>
 
-                  <AppText variant="bodyMedium" numberOfLines={1}>
-                    {person.name}
-                  </AppText>
+                    <AppText
+                      variant="caption"
+                      tone="muted"
+                      numberOfLines={1}
+                    >
+                      {person.categories[0]?.name ?? 'No category yet'}
+                    </AppText>
 
-                  <AppText
-                    variant="caption"
-                    tone="muted"
-                    numberOfLines={1}
-                  >
-                    {person.categories[0]?.name ?? 'Global'}
-                  </AppText>
-
-                  <AppText
-                    variant="monoMedium"
-                    style={styles.trendingVotes}
-                  >
-                    {(person.voteCount ?? 0).toLocaleString()}
-                  </AppText>
-                </AppCard>
-              </Pressable>
-            ))}
-          </ScrollView>
+                    <AppText
+                      variant="monoMedium"
+                      style={styles.trendingVotes}
+                    >
+                      {(person.voteCount ?? 0).toLocaleString()}
+                    </AppText>
+                  </AppCard>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : (
+            <AppText variant="bodySmall" tone="muted">
+              No votes have been cast yet. People will appear here as the community votes.
+            </AppText>
+          )}
         </View>
 
-        {/* Community proposals */}
-        <AppCard
-          variant="muted"
-          padding={18}
-          style={styles.proposalCard}
-        >
+        {/* Active community suggestions */}
+        <AppCard variant="muted" padding={18} style={styles.proposalCard}>
           <View style={styles.sectionHeader}>
-            <AppText variant="subheading">
-              Community Proposals
-            </AppText>
-            <AppBadge label="Suggestion" />
+            <View style={styles.proposalHeading}>
+              <AppText variant="subheading">Support Suggestions</AppText>
+              <AppText variant="caption" tone="secondary">
+                Help new people and categories reach the community support needed to be added.
+              </AppText>
+            </View>
+            <Pressable onPress={() => router.push('/(tabs)/propose')}>
+              <AppText variant="bodyMedium">See all →</AppText>
+            </Pressable>
           </View>
 
-          <AppText variant="bodySmall" tone="secondary">
-            See what others are suggesting, support ideas you agree with, or suggest someone new.
-          </AppText>
+          {openProposals.length > 0 ? (
+            <View style={styles.proposalList}>
+              {openProposals.slice(0, 3).map((proposal) => (
+                <View
+                  key={proposal.id}
+                  style={[styles.proposalPreview, { backgroundColor: colors.inset }]}
+                >
+                  <View style={styles.proposalPreviewTop}>
+                    <AppText variant="bodyMedium" numberOfLines={1} style={styles.personName}>
+                      {proposal.title}
+                    </AppText>
+                    <AppBadge label={proposal.type === 'PERSON' ? 'PERSON' : 'CATEGORY'} />
+                  </View>
+                  {proposal.type === 'PERSON' && proposal.targetCategory ? (
+                    <AppText variant="caption" tone="muted">{proposal.targetCategory.name}</AppText>
+                  ) : null}
+                  <View style={styles.proposalProgressText}>
+                    <AppText variant="caption" tone="secondary">Community support</AppText>
+                    <AppText variant="caption" tone="muted">{proposal.supportCount} / {proposal.threshold}</AppText>
+                  </View>
+                  <AppProgressBar progress={proposal.threshold > 0 ? (proposal.supportCount / proposal.threshold) * 100 : 0} height={6} />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <AppText variant="bodySmall" tone="secondary">
+              There are no open suggestions to support right now. You can be the first to suggest someone.
+            </AppText>
+          )}
 
           <AppButton
-            title="Explore Community"
+            title="Suggest a Person or Category"
             variant="secondary"
             fullWidth
             onPress={() => router.push('/(tabs)/propose')}
           />
         </AppCard>
+
       </View>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  welcomeCard: {
+    borderRadius: 27,
+    gap: 13,
+  },
+  welcomeActions: {
+    gap: 12,
+    marginTop: 2,
+  },
+  welcomeAction: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 11,
+  },
+  welcomeActionCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  quickActions: {
+    flexDirection: 'row',
+    gap: 9,
+  },
+  quickAction: {
+    flex: 1,
+    minHeight: 88,
+    borderRadius: 19,
+    padding: 11,
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 7,
+  },
+  proposalHeading: {
+    flex: 1,
+    gap: 3,
+  },
+  proposalList: {
+    gap: 12,
+  },
+  proposalPreview: {
+    gap: 7,
+    padding: 12,
+    borderRadius: 17,
+  },
+  proposalPreviewTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  proposalProgressText: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
   container: {
     gap: 22,
     paddingBottom: 80,
@@ -503,11 +632,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 5,
   },
-  eyebrow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
   liveDot: {
     width: 7,
     height: 7,
@@ -520,25 +644,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderRadius: 999,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  statTile: {
-    minHeight: 148,
-    padding: 16,
-    borderRadius: 27,
-    justifyContent: 'space-between',
-  },
-  ballotsTile: {
-    flex: 7,
-  },
-  proposalsTile: {
-    flex: 5,
-  },
-  statNumber: {
-    fontSize: 36,
   },
   featuredCard: {
     borderRadius: 30,

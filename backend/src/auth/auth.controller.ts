@@ -1,9 +1,18 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 
 import { AuthService } from './auth.service.js';
 import { AccessTokenGuard } from './guards/access-token.guard.js';
 
 import { CreateAnonymousAccountDto } from './dto/create-anonymous-account.dto.js';
+import { UpdateAccountPreferencesDto } from './dto/update-account-preferences.dto.js';
 import type { AuthenticatedRequest } from './interfaces/authenticated-request.interface.js';
 import { Throttle } from '@nestjs/throttler';
 
@@ -28,5 +37,17 @@ export class AuthController {
     return {
       user: request.user,
     };
+  }
+
+  @Patch('me/preferences')
+  @UseGuards(AccessTokenGuard)
+  updatePreferences(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: UpdateAccountPreferencesDto,
+  ) {
+    return this.authService.updateCountryCode(
+      request.user.id,
+      dto.countryCode,
+    );
   }
 }

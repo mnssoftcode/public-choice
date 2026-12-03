@@ -25,6 +25,12 @@ function ThemedStack() {
         <Stack.Screen name="category/[slug]" />
         <Stack.Screen name="person/[slug]" />
         <Stack.Screen name="voting/[categoryId]" />
+        <Stack.Screen name="categories" />
+        <Stack.Screen name="people" />
+        <Stack.Screen name="votes" />
+        <Stack.Screen name="preferences" />
+        <Stack.Screen name="legal/terms" />
+        <Stack.Screen name="legal/privacy" />
       </Stack>
     </>
   );

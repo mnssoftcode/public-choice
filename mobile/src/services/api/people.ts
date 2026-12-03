@@ -49,6 +49,20 @@ export interface PersonWithCategories extends Person {
 }
 
 export const peopleApi = {
+  getAll(params?: { search?: string; page?: number; limit?: number }) {
+    const query = new URLSearchParams();
+
+    if (params?.search) query.set('search', params.search);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.limit) query.set('limit', String(params.limit));
+
+    const suffix = query.toString();
+
+    return apiRequest<PaginatedResponse<PersonWithCategories>>(
+      `/people${suffix ? `?${suffix}` : ''}`,
+    );
+  },
+
   getBySlug(slug: string) {
     return apiRequest<PersonProfileResponse>(
       `/people/${encodeURIComponent(slug)}`,

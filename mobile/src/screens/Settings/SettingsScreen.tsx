@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 import { AppScreen } from "../../components/ui/AppScreen";
 import { AppText } from "../../components/ui/AppText";
@@ -25,6 +26,7 @@ import {
   type AnonymousUser,
 } from "../../services/auth/authService";
 import { votesApi, type MyVote } from "../../services/api/votes";
+import { COUNTRIES } from "../../data/countries";
 
 const APPEARANCE_OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: "system", label: "System" },
@@ -174,17 +176,10 @@ export function SettingsScreen() {
         {/* Page title */}
         <View style={styles.heading}>
           <AppText variant="mono" tone="muted">
-            PUBLIC CHOICE · ZERO-PII
+            YOUR PUBLIC CHOICE ACCOUNT
           </AppText>
           <AppText variant="display">Your Account</AppText>
         </View>
-
-        {/* <View style={styles.previewRow}>
-          <AppBadge label="LIVE IDENTITY" />
-          <AppText variant="caption" tone="muted">
-            Connected account
-          </AppText>
-        </View> */}
 
         {/* Account identity */}
         <AppCard variant="elevated" padding={20} style={styles.identityCard}>
@@ -212,11 +207,11 @@ export function SettingsScreen() {
           ) : null}
 
           <AppText variant="bodySmall" tone="secondary">
-            Country: {user.countryCode}
+            Country: {COUNTRIES.find((country) => country.code === user.countryCode)?.name ?? user.countryCode}
           </AppText>
 
           <AppButton
-            title="About Anonymous Identity"
+            title="How Your Anonymous Account Works"
             variant="secondary"
             fullWidth
             onPress={showPrivacyInfo}
@@ -273,19 +268,78 @@ export function SettingsScreen() {
           </AppText>
         </AppCard>
 
+        {/* Account tools and legal information */}
+        <AppCard variant="elevated" padding={17} style={styles.navigationCard}>
+          <AppText variant="bodyMedium">ACCOUNT & APP SETTINGS</AppText>
+
+          <Pressable
+            onPress={() => router.push("/preferences")}
+            style={styles.navigationRow}
+          >
+            <Ionicons name="language-outline" size={21} color={colors.textSecondary} />
+            <View style={styles.navigationCopy}>
+              <AppText variant="bodyMedium">Language & Country</AppText>
+              <AppText variant="caption" tone="muted">Choose your preferred language and country.</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <AppDivider />
+
+          <Pressable
+            onPress={() => router.push("/votes")}
+            style={styles.navigationRow}
+          >
+            <Ionicons name="time-outline" size={21} color={colors.textSecondary} />
+            <View style={styles.navigationCopy}>
+              <AppText variant="bodyMedium">Active Ballots & Vote History</AppText>
+              <AppText variant="caption" tone="muted">Review your current votes and past changes.</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <AppDivider />
+
+          <Pressable
+            onPress={() => router.push("/legal/terms")}
+            style={styles.navigationRow}
+          >
+            <Ionicons name="document-text-outline" size={21} color={colors.textSecondary} />
+            <View style={styles.navigationCopy}>
+              <AppText variant="bodyMedium">Terms & Conditions</AppText>
+              <AppText variant="caption" tone="muted">Read the rules for using Public Choice.</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <AppDivider />
+
+          <Pressable
+            onPress={() => router.push("/legal/privacy")}
+            style={styles.navigationRow}
+          >
+            <Ionicons name="shield-checkmark-outline" size={21} color={colors.textSecondary} />
+            <View style={styles.navigationCopy}>
+              <AppText variant="bodyMedium">Privacy Policy</AppText>
+              <AppText variant="caption" tone="muted">Learn what information the app stores.</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+        </AppCard>
+
         {/* Active ballots */}
         <AppCard variant="elevated" padding={19} style={styles.ballotsCard}>
           <View style={styles.sectionHeader}>
-            <AppText variant="bodyMedium">Your Votes</AppText>
+            <AppText variant="bodyMedium">ACTIVE BALLOTS</AppText>
 
-            <AppText variant="mono" tone="muted">
-              {votes.length}
-            </AppText>
+            <Pressable onPress={() => router.push("/votes")}>
+              <AppText variant="bodyMedium">View all →</AppText>
+            </Pressable>
           </View>
 
           {votes.length > 0 ? (
             <View style={styles.ballotList}>
-              {votes.map((vote) => {
+              {votes.slice(0, 3).map((vote) => {
                 const lock = getLockStatus(vote);
 
                 return (
@@ -313,19 +367,19 @@ export function SettingsScreen() {
           ) : (
             <EmptyState
               title="No active ballots"
-              description="Your active category votes will appear here."
+              description="Your current category choices will appear here."
             />
           )}
         </AppCard>
 
         {/* Governance */}
         <AppCard variant="elevated" padding={19} style={styles.governanceCard}>
-          <AppText variant="bodyMedium">How Public Choice Works</AppText>
+          <AppText variant="bodyMedium">HOW VOTING WORKS</AppText>
 
           <View style={styles.governanceRows}>
             <View style={styles.governanceRow}>
               <AppText variant="bodySmall" tone="secondary">
-                Vote Lock Period
+                Vote change period
               </AppText>
               <AppBadge label="7 DAYS" />
             </View>
@@ -334,7 +388,7 @@ export function SettingsScreen() {
 
             <View style={styles.governanceRow}>
               <AppText variant="bodySmall" tone="secondary">
-                Person Auto-Publish
+                Person suggestion support
               </AppText>
               <AppBadge label="100 SUPPORTS" />
             </View>
@@ -343,7 +397,7 @@ export function SettingsScreen() {
 
             <View style={styles.governanceRow}>
               <AppText variant="bodySmall" tone="secondary">
-                Category Auto-Publish
+                Category suggestion support
               </AppText>
               <AppBadge label="500 SUPPORTS" />
             </View>
@@ -360,24 +414,6 @@ export function SettingsScreen() {
             </View>
           </View>
         </AppCard>
-
-        {/* Privacy information */}
-        <Pressable
-          onPress={showPrivacyInfo}
-          style={[
-            styles.privacyCallout,
-            { backgroundColor: colors.surfaceMuted },
-          ]}
-        >
-          <AppText variant="subheading">Privacy & Device Recovery</AppText>
-
-          <AppText variant="bodySmall" tone="secondary">
-            Learn how anonymous identity, device recognition and vote
-            restoration work.
-          </AppText>
-
-          <AppText variant="bodyMedium">Read Privacy Information →</AppText>
-        </Pressable>
 
         <AppText variant="caption" tone="muted" style={styles.footer}>
           Public Choice · Worldwide community rankings
@@ -417,11 +453,6 @@ const styles = StyleSheet.create({
   heading: {
     gap: 5,
   },
-  previewRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
   identityCard: {
     borderRadius: 29,
     gap: 14,
@@ -436,6 +467,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 15,
     borderRadius: 17,
+  },
+  navigationCard: {
+    borderRadius: 25,
+    gap: 13,
+  },
+  navigationRow: {
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  navigationCopy: {
+    flex: 1,
+    gap: 3,
   },
   ballotsCard: {
     borderRadius: 28,
@@ -475,11 +520,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-  },
-  privacyCallout: {
-    padding: 19,
-    borderRadius: 27,
-    gap: 8,
   },
   footer: {
     textAlign: "center",

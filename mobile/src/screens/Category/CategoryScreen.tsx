@@ -8,7 +8,6 @@ import { AppText } from "../../components/ui/AppText";
 import { AppButton } from "../../components/ui/AppButton";
 import { AppAvatar } from "../../components/ui/AppAvatar";
 import { AppBadge } from "../../components/ui/AppBadge";
-import { AppCard } from "../../components/ui/AppCard";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SectionHeader } from "../../components/ui/SectionHeader";
 import { PersonRow } from "../../components/domain/PersonRow";
