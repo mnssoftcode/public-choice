@@ -16,12 +16,21 @@ import { AppButton } from "../../components/ui/AppButton";
 import { AppDivider } from "../../components/ui/AppDivider";
 import { EmptyState } from "../../components/ui/EmptyState";
 
-import { useAppTheme } from "../../theme/ThemeProvider";
+import {
+  useAppTheme,
+  type ThemePreference,
+} from "../../theme/ThemeProvider";
 import {
   authService,
   type AnonymousUser,
 } from "../../services/auth/authService";
 import { votesApi, type MyVote } from "../../services/api/votes";
+
+const APPEARANCE_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 function getMaskedId(id: string) {
   return `PC-${id.slice(0, 4).toUpperCase()}-••••-${id.slice(-4).toUpperCase()}`;
@@ -51,7 +60,7 @@ function getLockStatus(vote: MyVote) {
 
 export function SettingsScreen() {
   const router = useRouter();
-  const { colors } = useAppTheme();
+  const { colors, preference, setPreference } = useAppTheme();
 
   const [user, setUser] = useState<AnonymousUser | null>(null);
   const [votes, setVotes] = useState<MyVote[]>([]);
@@ -214,6 +223,56 @@ export function SettingsScreen() {
           />
         </AppCard>
 
+        {/* Appearance */}
+        <AppCard variant="elevated" padding={19} style={styles.appearanceCard}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="bodyMedium">APPEARANCE</AppText>
+          </View>
+
+          <View
+            accessibilityRole="radiogroup"
+            style={[
+              styles.segmentedControl,
+              { backgroundColor: colors.surfaceMuted },
+            ]}
+          >
+            {APPEARANCE_OPTIONS.map((option) => {
+              const selected = preference === option.value;
+
+              return (
+                <Pressable
+                  key={option.value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${option.label} appearance`}
+                  onPress={() => setPreference(option.value)}
+                  style={[
+                    styles.segment,
+                    selected && {
+                      backgroundColor: colors.background,
+                      shadowColor: colors.shadow,
+                    },
+                    selected && styles.segmentSelected,
+                  ]}
+                >
+                  <AppText
+                    variant="bodyMedium"
+                    tone={selected ? "primary" : "muted"}
+                  >
+                    {option.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <AppText variant="caption" tone="muted">
+            {preference === "system"
+              ? "Matches your device's light or dark setting."
+              : `Always uses the ${preference} theme.`}
+          </AppText>
+        </AppCard>
+
         {/* Active ballots */}
         <AppCard variant="elevated" padding={19} style={styles.ballotsCard}>
           <View style={styles.sectionHeader}>
@@ -329,6 +388,28 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  appearanceCard: {
+    borderRadius: 28,
+    gap: 14,
+  },
+  segmentedControl: {
+    flexDirection: "row",
+    borderRadius: 14,
+    padding: 3,
+  },
+  segment: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 9,
+    borderRadius: 11,
+  },
+  segmentSelected: {
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 1,
+  },
   container: {
     gap: 19,
     paddingBottom: 80,

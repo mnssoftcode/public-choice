@@ -1,4 +1,3 @@
-
 export const neutral = {
   0: '#FFFFFF',
   50: '#FAFAFA',
@@ -15,7 +14,47 @@ export const neutral = {
   1000: '#000000',
 } as const;
 
-export const themes = {
+export type ThemeColors = {
+  background: string;
+  surface: string;
+  surfaceElevated: string;
+  surfaceMuted: string;
+
+  border: string;
+  borderStrong: string;
+
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+
+  primary: string;
+  onPrimary: string;
+
+  progressTrack: string;
+  progressFill: string;
+
+  // Status colours (badges, validation messages)
+  successBackground: string;
+  successText: string;
+  warningBackground: string;
+  warningText: string;
+  dangerBackground: string;
+  dangerText: string;
+
+  // Chrome
+  shadow: string;
+  overlay: string;
+  dockBackground: string;
+  inset: string;
+
+  // Category podium
+  podiumSilver: string;
+  podiumBronze: string;
+  podiumRankText: string;
+  trophy: string;
+};
+
+export const themes: Record<'light' | 'dark', ThemeColors> = {
   light: {
     background: neutral[0],
     surface: neutral[50],
@@ -34,13 +73,30 @@ export const themes = {
 
     progressTrack: neutral[200],
     progressFill: neutral[900],
+
+    successBackground: '#E8F5E9',
+    successText: '#256D35',
+    warningBackground: '#FFF4DB',
+    warningText: '#8A5A00',
+    dangerBackground: '#FDECEC',
+    dangerText: '#B91C1C',
+
+    shadow: neutral[1000],
+    overlay: 'rgba(0, 0, 0, 0.48)',
+    dockBackground: 'rgba(255, 255, 255, 0.92)',
+    inset: 'rgba(128, 128, 128, 0.07)',
+
+    podiumSilver: '#DCE8FF',
+    podiumBronze: '#FCE7A8',
+    podiumRankText: '#334155',
+    trophy: '#D69E2E',
   },
 
   dark: {
     background: neutral[950],
     surface: neutral[900],
-    surfaceElevated: neutral[800],
-    surfaceMuted: neutral[700],
+    surfaceElevated: neutral[900],
+    surfaceMuted: neutral[800],
 
     border: neutral[800],
     borderStrong: neutral[600],
@@ -54,9 +110,24 @@ export const themes = {
 
     progressTrack: neutral[700],
     progressFill: neutral[50],
+
+    successBackground: '#12301A',
+    successText: '#86D99F',
+    warningBackground: '#3A2A06',
+    warningText: '#F2C46B',
+    dangerBackground: '#3B1414',
+    dangerText: '#F59B9B',
+
+    shadow: neutral[1000],
+    overlay: 'rgba(0, 0, 0, 0.64)',
+    dockBackground: 'rgba(38, 38, 38, 0.94)',
+    inset: 'rgba(255, 255, 255, 0.06)',
+
+    podiumSilver: '#2A3A57',
+    podiumBronze: '#4A3B12',
+    podiumRankText: '#E2E8F0',
+    trophy: '#E8B44A',
   },
-} as const;
+};
 
 export type ThemeMode = keyof typeof themes;
-
-export type ThemeColors = (typeof themes)[ThemeMode];

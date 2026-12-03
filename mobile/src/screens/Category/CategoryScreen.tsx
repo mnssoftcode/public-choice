@@ -251,8 +251,8 @@ export function CategoryScreen() {
                   const blockColor = isFirst
                     ? colors.primary
                     : position === 2
-                      ? '#DCE8FF'
-                      : '#FCE7A8';
+                      ? colors.podiumSilver
+                      : colors.podiumBronze;
 
                   return (
                     <Pressable
@@ -265,7 +265,7 @@ export function CategoryScreen() {
                           <Ionicons
                             name="trophy"
                             size={23}
-                            color="#D69E2E"
+                            color={colors.trophy}
                           />
                         ) : (
                           <View style={styles.podiumSpacer} />
@@ -312,7 +312,7 @@ export function CategoryScreen() {
                             {
                               color: isFirst
                                 ? colors.onPrimary
-                                : '#334155',
+                                : colors.podiumRankText,
                             },
                           ]}
                         >

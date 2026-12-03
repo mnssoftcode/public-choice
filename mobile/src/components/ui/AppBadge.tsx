@@ -17,9 +17,9 @@ export function AppBadge({
 
   const palette = {
     default: { bg: colors.surfaceMuted, text: colors.textSecondary },
-    success: { bg: '#E8F5E9', text: '#256D35' },
-    warning: { bg: '#FFF4DB', text: '#8A5A00' },
-    danger: { bg: '#FDECEC', text: '#A12626' },
+    success: { bg: colors.successBackground, text: colors.successText },
+    warning: { bg: colors.warningBackground, text: colors.warningText },
+    danger: { bg: colors.dangerBackground, text: colors.dangerText },
   }[tone];
 
   return (

@@ -29,6 +29,7 @@ export function AppCard({
         {
           backgroundColor,
           padding,
+          shadowColor: colors.shadow,
         },
         style,
       ]}
@@ -43,7 +44,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
     borderWidth: 0,
-    shadowColor: '#000000',
     shadowOffset: {
       width: 0,
       height: 8,

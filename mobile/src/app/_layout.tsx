@@ -1,14 +1,19 @@
 import { Stack } from 'expo-router';
-import { ThemeProvider } from '../theme/ThemeProvider';
+import { StatusBar } from 'expo-status-bar';
 
-export default function RootLayout() {
+import { ThemeProvider, useAppTheme } from '../theme/ThemeProvider';
+
+function ThemedStack() {
+  const { colors, mode } = useAppTheme();
+
   return (
-    <ThemeProvider>
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: {
-            backgroundColor: '#FFFFFF',
+            backgroundColor: colors.background,
           },
         }}
       >
@@ -18,6 +23,14 @@ export default function RootLayout() {
         <Stack.Screen name="person/[slug]" />
         <Stack.Screen name="voting/[categoryId]" />
       </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <ThemedStack />
     </ThemeProvider>
   );
 }

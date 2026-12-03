@@ -2,6 +2,7 @@ import { View, StyleSheet } from 'react-native';
 import { AppBadge } from '../ui/AppBadge';
 import { AppCard } from '../ui/AppCard';
 import { AppText } from '../ui/AppText';
+import { useAppTheme } from '../../theme/ThemeProvider';
 
 type IdentityStatus = 'active' | 'initializing' | 'inactive';
 
@@ -22,6 +23,7 @@ export function AnonymousIdentityCard({
   status,
   description,
 }: Props) {
+  const { colors } = useAppTheme();
   const config = statusConfig[status];
 
   return (
@@ -33,7 +35,7 @@ export function AnonymousIdentityCard({
         <AppBadge label={config.label} tone={config.tone} />
       </View>
 
-      <View style={styles.identity}>
+      <View style={[styles.identity, { backgroundColor: colors.inset }]}>
         <AppText variant="monoMedium">{maskedIdentity}</AppText>
       </View>
 
@@ -56,6 +58,5 @@ const styles = StyleSheet.create({
     padding: 13,
     borderRadius: 12,
     marginVertical: 14,
-    backgroundColor: '#80808012',
   },
 });

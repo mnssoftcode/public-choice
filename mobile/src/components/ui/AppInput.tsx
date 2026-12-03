@@ -63,7 +63,10 @@ export function AppInput({
       />
 
       {error ? (
-        <AppText variant="caption" style={styles.error}>
+        <AppText
+          variant="caption"
+          style={[styles.error, { color: colors.dangerText }]}
+        >
           {error}
         </AppText>
       ) : null}
@@ -85,7 +88,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_400Regular',
   },
   error: {
-    color: '#B91C1C',
     marginTop: 6,
   },
 });

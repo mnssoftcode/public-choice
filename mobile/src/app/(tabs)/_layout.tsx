@@ -7,13 +7,8 @@ import { FloatingTabButton } from '../../components/layout/FloatingTabButton';
 import { useAppTheme } from '../../theme/ThemeProvider';
 
 export default function TabLayout() {
-  const { mode } = useAppTheme();
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-
-  const dockBackground =
-    mode === 'dark'
-      ? 'rgba(38, 38, 38, 0.94)'
-      : 'rgba(255, 255, 255, 0.92)';
 
   return (
     <Tabs style={styles.container}>
@@ -25,9 +20,9 @@ export default function TabLayout() {
         style={[
           styles.dock,
           {
-            backgroundColor: dockBackground,
+            backgroundColor: colors.dockBackground,
             bottom: Math.max(insets.bottom, 10) + 10,
-            shadowColor: '#000000',
+            shadowColor: colors.shadow,
           },
         ]}
       >
