@@ -1,5 +1,7 @@
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
 type ApiRequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   token?: string;
@@ -48,7 +50,12 @@ export async function apiRequest<T>(
     headers.Authorization = `Bearer ${options.token}`;
   }
 
+  // Without a timeout a stalled mobile connection leaves screens loading forever.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   let response: Response;
+  let responseText: string;
 
   try {
     response = await fetch(
@@ -60,16 +67,24 @@ export async function apiRequest<T>(
           options.body !== undefined
             ? JSON.stringify(options.body)
             : undefined,
+        signal: controller.signal,
       },
     );
+    responseText = await response.text();
   } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(
+        'The server took too long to respond. Check your connection and try again.',
+      );
+    }
+
     const message =
       error instanceof Error ? error.message : 'Unknown network error';
 
     throw new Error(`Network request failed: ${message}`);
+  } finally {
+    clearTimeout(timeout);
   }
-
-  const responseText = await response.text();
 
   let data: unknown = null;
 
