@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -92,6 +92,8 @@ export function VotingScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Blocks a second tap before React re-renders the disabled button.
+  const voteInFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -164,7 +166,7 @@ export function VotingScreen() {
   }, [loadBallot]);
 
   const handleSubmitVote = async () => {
-    if (!category || !candidate || submitting) return;
+    if (!category || !candidate || voteInFlight.current) return;
 
     const samePerson = existingVote?.person.id === candidate.id;
 
@@ -174,6 +176,8 @@ export function VotingScreen() {
       setActionError('Your seven-day vote lock is still active.');
       return;
     }
+
+    voteInFlight.current = true;
 
     try {
       setSubmitting(true);
@@ -248,6 +252,7 @@ export function VotingScreen() {
         // Preserve the original submission error.
       }
     } finally {
+      voteInFlight.current = false;
       setSubmitting(false);
     }
   };

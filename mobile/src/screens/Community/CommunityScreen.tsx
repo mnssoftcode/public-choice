@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -53,6 +53,9 @@ export function CommunityScreen() {
   const [newDescription, setNewDescription] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Refs block a second tap before React re-renders the disabled button.
+  const submitInFlight = useRef(false);
+  const supportInFlight = useRef(false);
   const [supportingId, setSupportingId] = useState<string | null>(null);
 
   const filteredProposals = useMemo(
@@ -136,6 +139,8 @@ export function CommunityScreen() {
   };
 
   const submitProposal = async () => {
+    if (submitInFlight.current) return;
+
     const title = newTitle.trim();
     const description = newDescription.trim();
 
@@ -152,6 +157,7 @@ export function CommunityScreen() {
       return;
     }
 
+    submitInFlight.current = true;
     setSubmitting(true);
 
     try {
@@ -191,13 +197,15 @@ export function CommunityScreen() {
         getErrorMessage(submitError, "Something went wrong. Please try again."),
       );
     } finally {
+      submitInFlight.current = false;
       setSubmitting(false);
     }
   };
 
   const supportProposal = async (proposalId: string) => {
-    if (supportingId) return;
+    if (supportInFlight.current) return;
 
+    supportInFlight.current = true;
     setSupportingId(proposalId);
 
     try {
@@ -235,6 +243,7 @@ export function CommunityScreen() {
         ),
       );
     } finally {
+      supportInFlight.current = false;
       setSupportingId(null);
     }
   };

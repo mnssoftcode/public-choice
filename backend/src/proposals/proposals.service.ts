@@ -132,6 +132,20 @@ export class ProposalsService {
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
+      // Two identical submissions (e.g. a double tap) would both pass the
+      // duplicate check below. This lock makes them run one after another,
+      // so the second one sees the first and is rejected as a duplicate.
+      const duplicateLockKey = [
+        'proposal',
+        dto.type,
+        dto.targetCategoryId ?? '',
+        title.toLowerCase(),
+      ].join(':');
+
+      await tx.$executeRaw`
+        SELECT pg_advisory_xact_lock(hashtextextended(${duplicateLockKey}, 0))
+      `;
+
       if (dto.targetCategoryId) {
         const category = await tx.category.findFirst({
           where: {

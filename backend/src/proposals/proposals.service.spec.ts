@@ -26,6 +26,7 @@ function createHarness() {
       createMany: vi.fn(),
     },
     $queryRaw: vi.fn(),
+    $executeRaw: vi.fn().mockResolvedValue(1),
   };
 
   const prisma = {
@@ -71,6 +72,11 @@ describe('ProposalsService enrichment lifecycle', () => {
     });
 
     expect(prisma.$transaction).toHaveBeenCalledOnce();
+    // Duplicate-submission lock is taken before the duplicate check.
+    expect(tx.$executeRaw).toHaveBeenCalledOnce();
+    expect(tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.proposal.findFirst.mock.invocationCallOrder[0],
+    );
     expect(tx.proposal.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
