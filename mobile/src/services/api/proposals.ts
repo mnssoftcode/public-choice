@@ -4,6 +4,12 @@ import type { Pagination } from './categories';
 export type ProposalType = 'PERSON' | 'CATEGORY';
 
 export type ProposalStatus = 'OPEN' | 'PUBLISHED' | 'REJECTED';
+export type EnrichmentStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'COMPLETED'
+  | 'NOT_FOUND'
+  | 'FAILED';
 
 export interface ProposalReference {
   id: string;
@@ -24,6 +30,21 @@ export interface Proposal {
   targetCategoryId: string | null;
   publishedPersonId: string | null;
   publishedCategoryId: string | null;
+
+  enrichmentStatus: EnrichmentStatus;
+  enrichmentAttempts: number;
+  enrichmentError: string | null;
+  enrichedAt: string | null;
+  enrichmentBio: string | null;
+  enrichmentArticleUrl: string | null;
+  imageUrl: string | null;
+  imageOriginalUrl: string | null;
+  imageSource: string | null;
+  imageAuthor: string | null;
+  imageLicense: string | null;
+  imageLicenseUrl: string | null;
+  imageSourcePageUrl: string | null;
+  imageAttribution: string | null;
 
   createdAt: string;
   updatedAt: string;

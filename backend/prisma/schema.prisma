@@ -39,6 +39,14 @@ enum ProposalStatus {
   REJECTED
 }
 
+enum EnrichmentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  NOT_FOUND
+  FAILED
+}
+
 model User {
   id                 String     @id @default(uuid()) @db.Uuid
   installationIdHash String     @unique @map("installation_id_hash") @db.VarChar(64)
@@ -90,6 +98,8 @@ model Person {
   imageSource        String?      @map("image_source") @db.VarChar(100)
   imageAuthor        String?      @map("image_author") @db.VarChar(255)
   imageLicense       String?      @map("image_license") @db.VarChar(100)
+  imageLicenseUrl    String?      @map("image_license_url") @db.VarChar(2048)
+  imageOriginalUrl   String?      @map("image_original_url") @db.VarChar(2048)
   imageSourcePageUrl String?      @map("image_source_page_url") @db.VarChar(2048)
   imageAttribution   String?      @map("image_attribution") @db.VarChar(500)
   status             PersonStatus @default(ACTIVE)
@@ -182,6 +192,21 @@ model Proposal {
   publishedPersonId   String? @unique @map("published_person_id") @db.Uuid
   publishedCategoryId String? @unique @map("published_category_id") @db.Uuid
 
+  enrichmentStatus     EnrichmentStatus @default(PENDING) @map("enrichment_status")
+  enrichmentAttempts   Int              @default(0) @map("enrichment_attempts")
+  enrichmentError      String?          @map("enrichment_error") @db.VarChar(500)
+  enrichedAt            DateTime?       @map("enriched_at") @db.Timestamptz(3)
+  enrichmentBio         String?         @map("enrichment_bio") @db.VarChar(1000)
+  enrichmentArticleUrl  String?         @map("enrichment_article_url") @db.VarChar(2048)
+  imageUrl              String?         @map("image_url") @db.VarChar(2048)
+  imageOriginalUrl      String?         @map("image_original_url") @db.VarChar(2048)
+  imageSource           String?         @map("image_source") @db.VarChar(100)
+  imageAuthor           String?         @map("image_author") @db.VarChar(255)
+  imageLicense          String?         @map("image_license") @db.VarChar(100)
+  imageLicenseUrl       String?         @map("image_license_url") @db.VarChar(2048)
+  imageSourcePageUrl    String?         @map("image_source_page_url") @db.VarChar(2048)
+  imageAttribution      String?         @map("image_attribution") @db.VarChar(500)
+
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
@@ -192,10 +217,31 @@ model Proposal {
   publishedCategory Category? @relation("PublishedProposalCategory", fields: [publishedCategoryId], references: [id], onDelete: SetNull)
 
   supports ProposalSupport[]
+  enrichmentJob EnrichmentJob?
 
   @@index([type, status, createdAt])
   @@index([targetCategoryId, status])
   @@map("proposals")
+}
+
+model EnrichmentJob {
+  id            String           @id @default(uuid()) @db.Uuid
+  proposalId    String           @unique @map("proposal_id") @db.Uuid
+  status        EnrichmentStatus @default(PENDING)
+  attempts      Int              @default(0)
+  maxAttempts   Int              @default(3) @map("max_attempts")
+  nextAttemptAt DateTime         @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedAt      DateTime?        @map("locked_at") @db.Timestamptz(3)
+  lockToken     String?          @map("lock_token") @db.Uuid
+  leaseExpiresAt DateTime?       @map("lease_expires_at") @db.Timestamptz(3)
+  lastError     String?          @map("last_error") @db.VarChar(500)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  proposal Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@map("enrichment_jobs")
 }
 
 model ProposalSupport {

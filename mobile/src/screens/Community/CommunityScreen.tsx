@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,26 +9,27 @@ import {
   ScrollView,
   StyleSheet,
   View,
-} from 'react-native';
+} from "react-native";
 
-import { AppScreen } from '../../components/ui/AppScreen';
-import { AppText } from '../../components/ui/AppText';
-import { AppButton } from '../../components/ui/AppButton';
-import { AppCard } from '../../components/ui/AppCard';
-import { AppBadge } from '../../components/ui/AppBadge';
-import { AppInput } from '../../components/ui/AppInput';
-import { AppProgressBar } from '../../components/ui/AppProgressBar';
-import { EmptyState } from '../../components/ui/EmptyState';
+import { AppScreen } from "../../components/ui/AppScreen";
+import { AppText } from "../../components/ui/AppText";
+import { AppButton } from "../../components/ui/AppButton";
+import { AppCard } from "../../components/ui/AppCard";
+import { AppBadge } from "../../components/ui/AppBadge";
+import { AppInput } from "../../components/ui/AppInput";
+import { AppProgressBar } from "../../components/ui/AppProgressBar";
+import { AppAvatar } from "../../components/ui/AppAvatar";
+import { EmptyState } from "../../components/ui/EmptyState";
 
-import { categoriesApi, type Category } from '../../services/api/categories';
+import { categoriesApi, type Category } from "../../services/api/categories";
 import {
   proposalsApi,
   type Proposal,
   type ProposalType,
-} from '../../services/api/proposals';
-import { authService } from '../../services/auth/authService';
+} from "../../services/api/proposals";
+import { authService } from "../../services/auth/authService";
 
-import { useAppTheme } from '../../theme/ThemeProvider';
+import { useAppTheme } from "../../theme/ThemeProvider";
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -37,7 +38,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function CommunityScreen() {
   const { colors } = useAppTheme();
 
-  const [activeType, setActiveType] = useState<ProposalType>('PERSON');
+  const [activeType, setActiveType] = useState<ProposalType>("PERSON");
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -47,10 +48,10 @@ export function CommunityScreen() {
   const [categoryError, setCategoryError] = useState<string | null>(null);
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [newType, setNewType] = useState<ProposalType>('PERSON');
-  const [newTitle, setNewTitle] = useState('');
-  const [newDescription, setNewDescription] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [newType, setNewType] = useState<ProposalType>("PERSON");
+  const [newTitle, setNewTitle] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [supportingId, setSupportingId] = useState<string | null>(null);
 
@@ -70,7 +71,7 @@ export function CommunityScreen() {
       const token = await authService.getAccessToken();
 
       if (!token) {
-        throw new Error('Your anonymous session is unavailable.');
+        throw new Error("Your anonymous session is unavailable.");
       }
 
       const response = await proposalsApi.getAll(token, {
@@ -79,6 +80,16 @@ export function CommunityScreen() {
       });
 
       setProposals(response.data);
+      console.log(
+        "[COMMUNITY PROPOSAL IMAGES]",
+        response.data
+          .filter((proposal) => proposal.type === "PERSON")
+          .map((proposal) => ({
+            title: proposal.title,
+            imageUrl: proposal.imageUrl,
+            enrichmentStatus: proposal.enrichmentStatus,
+          })),
+      );
 
       try {
         const categoryResponse = await categoriesApi.getAll({
@@ -90,15 +101,12 @@ export function CommunityScreen() {
         setCategoryError(null);
       } catch (categoryLoadError) {
         setCategoryError(
-          getErrorMessage(
-            categoryLoadError,
-            'Unable to load categories.',
-          ),
+          getErrorMessage(categoryLoadError, "Unable to load categories."),
         );
       }
     } catch (loadError) {
       setError(
-        getErrorMessage(loadError, 'Unable to load community proposals.'),
+        getErrorMessage(loadError, "Unable to load community proposals."),
       );
     } finally {
       setLoading(false);
@@ -121,9 +129,9 @@ export function CommunityScreen() {
 
   const openProposalForm = () => {
     setNewType(activeType);
-    setNewTitle('');
-    setNewDescription('');
-    setSelectedCategoryId('');
+    setNewTitle("");
+    setNewDescription("");
+    setSelectedCategoryId("");
     setModalVisible(true);
   };
 
@@ -132,14 +140,14 @@ export function CommunityScreen() {
     const description = newDescription.trim();
 
     if (title.length < 2) {
-      Alert.alert('Name required', 'Enter a title with at least 2 characters.');
+      Alert.alert("Name required", "Enter a title with at least 2 characters.");
       return;
     }
 
-    if (newType === 'PERSON' && !selectedCategoryId) {
+    if (newType === "PERSON" && !selectedCategoryId) {
       Alert.alert(
-        'Category required',
-        'Select the ranking category for this person.',
+        "Category required",
+        "Select the ranking category for this person.",
       );
       return;
     }
@@ -150,14 +158,14 @@ export function CommunityScreen() {
       const token = await authService.getAccessToken();
 
       if (!token) {
-        throw new Error('Your anonymous session is unavailable.');
+        throw new Error("Your anonymous session is unavailable.");
       }
 
       const createdProposal = await proposalsApi.create(token, {
         type: newType,
         title,
         ...(description ? { description } : {}),
-        ...(newType === 'PERSON'
+        ...(newType === "PERSON"
           ? { targetCategoryId: selectedCategoryId }
           : {}),
       });
@@ -169,18 +177,18 @@ export function CommunityScreen() {
 
       setActiveType(newType);
       setModalVisible(false);
-      setNewTitle('');
-      setNewDescription('');
-      setSelectedCategoryId('');
+      setNewTitle("");
+      setNewDescription("");
+      setSelectedCategoryId("");
 
       Alert.alert(
-        'Proposal submitted',
-        'Your proposal has been created successfully. Your first support has been recorded automatically.',
+        "Proposal submitted",
+        "Your proposal has been created successfully. Your first support has been recorded automatically.",
       );
     } catch (submitError) {
       Alert.alert(
-        'Unable to submit proposal',
-        getErrorMessage(submitError, 'Something went wrong. Please try again.'),
+        "Unable to submit proposal",
+        getErrorMessage(submitError, "Something went wrong. Please try again."),
       );
     } finally {
       setSubmitting(false);
@@ -196,7 +204,7 @@ export function CommunityScreen() {
       const token = await authService.getAccessToken();
 
       if (!token) {
-        throw new Error('Your anonymous session is unavailable.');
+        throw new Error("Your anonymous session is unavailable.");
       }
 
       const response = await proposalsApi.support(token, proposalId);
@@ -209,19 +217,22 @@ export function CommunityScreen() {
 
       if (response.published) {
         Alert.alert(
-          'Automatically published',
-          'The proposal reached its community support threshold and has been published.',
+          "Automatically published",
+          "The proposal reached its community support threshold and has been published.",
         );
       } else {
         Alert.alert(
-          'Support recorded',
-          'Your support has been successfully recorded.',
+          "Support recorded",
+          "Your support has been successfully recorded.",
         );
       }
     } catch (supportError) {
       Alert.alert(
-        'Unable to support proposal',
-        getErrorMessage(supportError, 'Something went wrong. Please try again.'),
+        "Unable to support proposal",
+        getErrorMessage(
+          supportError,
+          "Something went wrong. Please try again.",
+        ),
       );
     } finally {
       setSupportingId(null);
@@ -255,16 +266,13 @@ export function CommunityScreen() {
           </View>
 
           <View
-            style={[
-              styles.segment,
-              { backgroundColor: colors.surfaceMuted },
-            ]}
+            style={[styles.segment, { backgroundColor: colors.surfaceMuted }]}
           >
             <Pressable
-              onPress={() => setActiveType('PERSON')}
+              onPress={() => setActiveType("PERSON")}
               style={[
                 styles.segmentItem,
-                activeType === 'PERSON' && {
+                activeType === "PERSON" && {
                   backgroundColor: colors.primary,
                 },
               ]}
@@ -273,7 +281,7 @@ export function CommunityScreen() {
                 variant="bodyMedium"
                 style={{
                   color:
-                    activeType === 'PERSON'
+                    activeType === "PERSON"
                       ? colors.onPrimary
                       : colors.textSecondary,
                 }}
@@ -283,10 +291,10 @@ export function CommunityScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => setActiveType('CATEGORY')}
+              onPress={() => setActiveType("CATEGORY")}
               style={[
                 styles.segmentItem,
-                activeType === 'CATEGORY' && {
+                activeType === "CATEGORY" && {
                   backgroundColor: colors.primary,
                 },
               ]}
@@ -295,7 +303,7 @@ export function CommunityScreen() {
                 variant="bodyMedium"
                 style={{
                   color:
-                    activeType === 'CATEGORY'
+                    activeType === "CATEGORY"
                       ? colors.onPrimary
                       : colors.textSecondary,
                 }}
@@ -306,15 +314,12 @@ export function CommunityScreen() {
           </View>
 
           <View
-            style={[
-              styles.callout,
-              { backgroundColor: colors.surfaceMuted },
-            ]}
+            style={[styles.callout, { backgroundColor: colors.surfaceMuted }]}
           >
             <AppText variant="bodySmall" tone="secondary">
               <AppText variant="bodyMedium">
                 Proposal Support ≠ Ranking Vote.
-              </AppText>{' '}
+              </AppText>{" "}
               Supporting qualifies a proposal for automatic publication.
             </AppText>
           </View>
@@ -341,15 +346,15 @@ export function CommunityScreen() {
                   (proposal.supportCount / proposal.threshold) * 100,
                 );
 
-                const published = proposal.status === 'PUBLISHED';
+                const published = proposal.status === "PUBLISHED";
                 const isSupporting = supportingId === proposal.id;
 
                 const subtitle =
-                  proposal.type === 'PERSON'
+                  proposal.type === "PERSON"
                     ? proposal.targetCategory?.name
                       ? `PERSON · ${proposal.targetCategory.name.toUpperCase()}`
-                      : 'PERSON PROPOSAL'
-                    : 'NEW RANKING CATEGORY';
+                      : "PERSON PROPOSAL"
+                    : "NEW RANKING CATEGORY";
 
                 return (
                   <AppCard
@@ -359,14 +364,19 @@ export function CommunityScreen() {
                     style={styles.proposalCard}
                   >
                     <View style={styles.proposalHeader}>
+                      {proposal.type === "PERSON" ? (
+                        <AppAvatar
+                          name={proposal.title}
+                          imageUrl={proposal.imageUrl}
+                          size={48}
+                        />
+                      ) : null}
                       <View style={styles.proposalHeading}>
                         <AppText variant="mono" tone="muted">
                           {subtitle}
                         </AppText>
 
-                        <AppText variant="title">
-                          {proposal.title}
-                        </AppText>
+                        <AppText variant="title">{proposal.title}</AppText>
                       </View>
 
                       {published ? (
@@ -386,8 +396,9 @@ export function CommunityScreen() {
                     </View>
 
                     <AppText variant="bodySmall" tone="secondary">
-                      {proposal.description ||
-                        'Submitted by a community member.'}
+                      {proposal.enrichmentBio ||
+                        proposal.description ||
+                        "Submitted by a community member."}
                     </AppText>
 
                     <View style={styles.supportMeta}>
@@ -400,31 +411,28 @@ export function CommunityScreen() {
                       </AppText>
                     </View>
 
-                    <AppProgressBar
-                      progress={percentage}
-                      height={8}
-                    />
+                    <AppProgressBar progress={percentage} height={8} />
 
                     <AppButton
                       title={
                         isSupporting
-                          ? 'Recording Support...'
+                          ? "Recording Support..."
                           : published
-                            ? 'Automatically Published'
+                            ? "Automatically Published"
                             : proposal.supportedByUser
-                              ? 'Supported by Your Anon ID ✓'
-                              : '+ Support Proposal'
+                              ? "Supported by Your Anon ID ✓"
+                              : "+ Support Proposal"
                       }
                       variant={
                         proposal.supportedByUser || published
-                          ? 'secondary'
-                          : 'primary'
+                          ? "secondary"
+                          : "primary"
                       }
                       fullWidth
                       disabled={
                         isSupporting ||
                         proposal.supportedByUser ||
-                        proposal.status !== 'OPEN'
+                        proposal.status !== "OPEN"
                       }
                       onPress={() => void supportProposal(proposal.id)}
                     />
@@ -452,7 +460,7 @@ export function CommunityScreen() {
       >
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -462,186 +470,178 @@ export function CommunityScreen() {
           />
 
           <ScrollView
-            style={[
-              styles.modalSheet,
-              { backgroundColor: colors.background },
-            ]}
+            style={[styles.modalSheet, { backgroundColor: colors.background }]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.modalSheetContent}
           >
-              <View style={styles.modalHeader}>
-                <AppText variant="mono" tone="muted">
-                  COMMUNITY GOVERNANCE
-                </AppText>
-
-                <Pressable
-                  disabled={submitting}
-                  onPress={() => setModalVisible(false)}
-                  style={[
-                    styles.closeButton,
-                    { backgroundColor: colors.surfaceMuted },
-                  ]}
-                >
-                  <AppText variant="heading">×</AppText>
-                </Pressable>
-              </View>
-
-              <AppText variant="title">Submit Proposal</AppText>
-
-              <AppText variant="bodySmall" tone="secondary">
-                Reaching the required community support threshold qualifies a
-                proposal for automatic publication.
+            <View style={styles.modalHeader}>
+              <AppText variant="mono" tone="muted">
+                COMMUNITY GOVERNANCE
               </AppText>
 
-              <AppText variant="bodyMedium">Proposal Type</AppText>
-
-              <View
+              <Pressable
+                disabled={submitting}
+                onPress={() => setModalVisible(false)}
                 style={[
-                  styles.segment,
+                  styles.closeButton,
                   { backgroundColor: colors.surfaceMuted },
                 ]}
               >
-                <Pressable
-                  disabled={submitting}
-                  onPress={() => setNewType('PERSON')}
-                  style={[
-                    styles.segmentItem,
-                    newType === 'PERSON' && {
-                      backgroundColor: colors.primary,
-                    },
-                  ]}
-                >
-                  <AppText
-                    variant="bodySmall"
-                    style={{
-                      color:
-                        newType === 'PERSON'
-                          ? colors.onPrimary
-                          : colors.textSecondary,
-                    }}
-                  >
-                    Person · 100
-                  </AppText>
-                </Pressable>
+                <AppText variant="heading">×</AppText>
+              </Pressable>
+            </View>
 
-                <Pressable
-                  disabled={submitting}
-                  onPress={() => {
-                    setNewType('CATEGORY');
-                    setSelectedCategoryId('');
-                  }}
-                  style={[
-                    styles.segmentItem,
-                    newType === 'CATEGORY' && {
-                      backgroundColor: colors.primary,
-                    },
-                  ]}
-                >
-                  <AppText
-                    variant="bodySmall"
-                    style={{
-                      color:
-                        newType === 'CATEGORY'
-                          ? colors.onPrimary
-                          : colors.textSecondary,
-                    }}
-                  >
-                    Category · 500
-                  </AppText>
-                </Pressable>
-              </View>
+            <AppText variant="title">Submit Proposal</AppText>
 
-              {newType === 'PERSON' ? (
-                <View style={styles.categorySelector}>
-                  <AppText variant="bodyMedium">
-                    Select Ranking Category
-                  </AppText>
+            <AppText variant="bodySmall" tone="secondary">
+              Reaching the required community support threshold qualifies a
+              proposal for automatic publication.
+            </AppText>
 
-                  {categoryError ? (
-                    <AppText variant="caption" tone="muted">
-                      {categoryError}
-                    </AppText>
-                  ) : categories.length > 0 ? (
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.categoryOptions}
-                    >
-                      {categories.map((category) => {
-                        const selected = selectedCategoryId === category.id;
+            <AppText variant="bodyMedium">Proposal Type</AppText>
 
-                        return (
-                          <Pressable
-                            key={category.id}
-                            disabled={submitting}
-                            onPress={() => setSelectedCategoryId(category.id)}
-                            style={[
-                              styles.categoryOption,
-                              {
-                                backgroundColor: selected
-                                  ? colors.primary
-                                  : colors.surfaceMuted,
-                              },
-                            ]}
-                          >
-                            <AppText
-                              variant="bodySmall"
-                              style={{
-                                color: selected
-                                  ? colors.onPrimary
-                                  : colors.textSecondary,
-                              }}
-                            >
-                              {category.name}
-                            </AppText>
-                          </Pressable>
-                        );
-                      })}
-                    </ScrollView>
-                  ) : (
-                    <AppText variant="bodySmall" tone="secondary">
-                      No categories are available. Refresh the screen and try
-                      again.
-                    </AppText>
-                  )}
-                </View>
-              ) : null}
-
-              <AppInput
-                label="Name / Title"
-                value={newTitle}
-                onChangeText={setNewTitle}
-                placeholder={
-                  newType === 'PERSON'
-                    ? 'e.g. Cillian Murphy'
-                    : 'e.g. Chess Grandmasters'
-                }
-                autoCapitalize="words"
-                editable={!submitting}
-              />
-
-              <AppInput
-                label="Short Context / Description"
-                value={newDescription}
-                onChangeText={setNewDescription}
-                placeholder="Add a short description"
-                multiline
-                numberOfLines={3}
-                editable={!submitting}
-              />
-
-              <AppButton
-                title={submitting ? 'Submitting...' : 'Submit Proposal'}
-                fullWidth
-                size="large"
+            <View
+              style={[styles.segment, { backgroundColor: colors.surfaceMuted }]}
+            >
+              <Pressable
                 disabled={submitting}
-                onPress={() => void submitProposal()}
-              />
+                onPress={() => setNewType("PERSON")}
+                style={[
+                  styles.segmentItem,
+                  newType === "PERSON" && {
+                    backgroundColor: colors.primary,
+                  },
+                ]}
+              >
+                <AppText
+                  variant="bodySmall"
+                  style={{
+                    color:
+                      newType === "PERSON"
+                        ? colors.onPrimary
+                        : colors.textSecondary,
+                  }}
+                >
+                  Person · 100
+                </AppText>
+              </Pressable>
 
-              <AppText variant="caption" tone="muted" style={styles.modalNote}>
-                Your first community support is added automatically.
-              </AppText>
+              <Pressable
+                disabled={submitting}
+                onPress={() => {
+                  setNewType("CATEGORY");
+                  setSelectedCategoryId("");
+                }}
+                style={[
+                  styles.segmentItem,
+                  newType === "CATEGORY" && {
+                    backgroundColor: colors.primary,
+                  },
+                ]}
+              >
+                <AppText
+                  variant="bodySmall"
+                  style={{
+                    color:
+                      newType === "CATEGORY"
+                        ? colors.onPrimary
+                        : colors.textSecondary,
+                  }}
+                >
+                  Category · 500
+                </AppText>
+              </Pressable>
+            </View>
+
+            {newType === "PERSON" ? (
+              <View style={styles.categorySelector}>
+                <AppText variant="bodyMedium">Select Ranking Category</AppText>
+
+                {categoryError ? (
+                  <AppText variant="caption" tone="muted">
+                    {categoryError}
+                  </AppText>
+                ) : categories.length > 0 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.categoryOptions}
+                  >
+                    {categories.map((category) => {
+                      const selected = selectedCategoryId === category.id;
+
+                      return (
+                        <Pressable
+                          key={category.id}
+                          disabled={submitting}
+                          onPress={() => setSelectedCategoryId(category.id)}
+                          style={[
+                            styles.categoryOption,
+                            {
+                              backgroundColor: selected
+                                ? colors.primary
+                                : colors.surfaceMuted,
+                            },
+                          ]}
+                        >
+                          <AppText
+                            variant="bodySmall"
+                            style={{
+                              color: selected
+                                ? colors.onPrimary
+                                : colors.textSecondary,
+                            }}
+                          >
+                            {category.name}
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                ) : (
+                  <AppText variant="bodySmall" tone="secondary">
+                    No categories are available. Refresh the screen and try
+                    again.
+                  </AppText>
+                )}
+              </View>
+            ) : null}
+
+            <AppInput
+              label="Name / Title"
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholder={
+                newType === "PERSON"
+                  ? "e.g. Cillian Murphy"
+                  : "e.g. Chess Grandmasters"
+              }
+              autoCapitalize="words"
+              editable={!submitting}
+            />
+
+            <AppInput
+              label="Short Context / Description"
+              value={newDescription}
+              onChangeText={setNewDescription}
+              placeholder="Add a short description"
+              multiline
+              numberOfLines={3}
+              editable={!submitting}
+            />
+
+            <AppButton
+              title={submitting ? "Submitting..." : "Submit Proposal"}
+              fullWidth
+              size="large"
+              disabled={submitting}
+              onPress={() => void submitProposal()}
+            />
+
+            <AppText variant="caption" tone="muted" style={styles.modalNote}>
+              Your first community support is added automatically.
+            </AppText>
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
@@ -655,9 +655,9 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: 10,
   },
   heading: {
@@ -665,22 +665,22 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   previewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   segment: {
     borderRadius: 999,
     padding: 5,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 4,
   },
   segmentItem: {
     flex: 1,
     minHeight: 46,
     borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 7,
   },
   callout: {
@@ -695,9 +695,9 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   proposalHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: 10,
   },
   proposalHeading: {
@@ -710,14 +710,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   supportMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
   stateContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 12,
     padding: 30,
   },
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   categoryOptions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     paddingVertical: 3,
   },
@@ -736,14 +736,14 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.48)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(0,0,0,0.48)",
+    justifyContent: "flex-end",
   },
   modalSheet: {
-    maxHeight: '90%',
+    maxHeight: "90%",
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   modalSheetContent: {
     padding: 23,
@@ -751,18 +751,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   closeButton: {
     width: 38,
     height: 38,
     borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   modalNote: {
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

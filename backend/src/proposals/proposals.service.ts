@@ -12,6 +12,7 @@ import {
 } from '../generated/prisma/client.js';
 
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EnrichmentService } from '../enrichment/enrichment.service.js';
 import { CreateProposalDto } from './dto/create-proposal.dto.js';
 import { ProposalsQueryDto } from './dto/proposals-query.dto.js';
 
@@ -19,7 +20,10 @@ type TransactionClient = Prisma.TransactionClient;
 
 @Injectable()
 export class ProposalsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly enrichment: EnrichmentService,
+  ) {}
 
   private getThreshold(type: ProposalType): number {
     return type === ProposalType.PERSON ? 100 : 500;
@@ -127,7 +131,7 @@ export class ProposalsService {
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       if (dto.targetCategoryId) {
         const category = await tx.category.findFirst({
           where: {
@@ -141,6 +145,24 @@ export class ProposalsService {
           throw new NotFoundException(
             'Target category was not found or is inactive.',
           );
+        }
+
+        if (dto.type === ProposalType.PERSON) {
+          const existingCandidate = await tx.person.findFirst({
+            where: {
+              name: { equals: title, mode: 'insensitive' },
+              categoryPeople: {
+                some: { categoryId: dto.targetCategoryId },
+              },
+            },
+            select: { id: true },
+          });
+
+          if (existingCandidate) {
+            throw new ConflictException(
+              'This person is already an official candidate in the selected category.',
+            );
+          }
         }
       }
 
@@ -180,6 +202,9 @@ export class ProposalsService {
           supports: {
             create: { userId },
           },
+          ...(dto.type === ProposalType.PERSON
+            ? { enrichmentJob: { create: {} } }
+            : {}),
         },
         include: {
           targetCategory: {
@@ -197,6 +222,13 @@ export class ProposalsService {
         supportedByUser: true,
       };
     });
+
+    if (created.type === ProposalType.PERSON) {
+      // The job was committed with the proposal; its work happens independently.
+      void this.enrichment.processDueJobs();
+    }
+
+    return created;
   }
 
   async support(userId: string, proposalId: string) {
@@ -292,6 +324,15 @@ export class ProposalsService {
       title: string;
       description: string | null;
       targetCategoryId: string | null;
+      enrichmentBio: string | null;
+      imageUrl: string | null;
+      imageOriginalUrl: string | null;
+      imageSource: string | null;
+      imageAuthor: string | null;
+      imageLicense: string | null;
+      imageLicenseUrl: string | null;
+      imageSourcePageUrl: string | null;
+      imageAttribution: string | null;
     },
   ): Promise<void> {
     const publishedAt = new Date();
@@ -337,18 +378,54 @@ export class ProposalsService {
       }
 
       if (person) {
+        await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT id FROM people WHERE id = ${person.id}::uuid FOR UPDATE
+        `;
+        person = await tx.person.findUniqueOrThrow({ where: { id: person.id } });
+
         if (person.status !== 'ACTIVE') {
           person = await tx.person.update({
             where: { id: person.id },
             data: { status: 'ACTIVE' },
           });
         }
+
+        // Preserve a Person's existing image as one coherent asset bundle.
+        const data = {
+          ...(person.bio || !(proposal.enrichmentBio ?? proposal.description)
+            ? {}
+            : { bio: proposal.enrichmentBio ?? proposal.description }),
+          ...(!person.imageUrl && proposal.imageUrl
+            ? {
+                imageUrl: proposal.imageUrl,
+                imageOriginalUrl: proposal.imageOriginalUrl,
+                imageSource: proposal.imageSource,
+                imageAuthor: proposal.imageAuthor,
+                imageLicense: proposal.imageLicense,
+                imageLicenseUrl: proposal.imageLicenseUrl,
+                imageSourcePageUrl: proposal.imageSourcePageUrl,
+                imageAttribution: proposal.imageAttribution,
+              }
+            : {}),
+        };
+
+        if (Object.keys(data).length > 0) {
+          person = await tx.person.update({ where: { id: person.id }, data });
+        }
       } else {
         person = await tx.person.create({
           data: {
             name: proposal.title,
             slug,
-            bio: proposal.description,
+            bio: proposal.enrichmentBio ?? proposal.description,
+            imageUrl: proposal.imageUrl,
+            imageOriginalUrl: proposal.imageOriginalUrl,
+            imageSource: proposal.imageSource,
+            imageAuthor: proposal.imageAuthor,
+            imageLicense: proposal.imageLicense,
+            imageLicenseUrl: proposal.imageLicenseUrl,
+            imageSourcePageUrl: proposal.imageSourcePageUrl,
+            imageAttribution: proposal.imageAttribution,
           },
         });
       }

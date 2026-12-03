@@ -1,13 +1,8 @@
-import { useState } from 'react';
-import {
-  Image,
-  View,
-  StyleSheet,
-  type ViewStyle,
-} from 'react-native';
+import { useState } from "react";
+import { Image, View, StyleSheet, type ViewStyle } from "react-native";
 
-import { AppText } from './AppText';
-import { useAppTheme } from '../../theme/ThemeProvider';
+import { AppText } from "./AppText";
+import { useAppTheme } from "../../theme/ThemeProvider";
 
 type Props = {
   name: string;
@@ -16,12 +11,7 @@ type Props = {
   style?: ViewStyle;
 };
 
-export function AppAvatar({
-  name,
-  imageUrl,
-  size = 44,
-  style,
-}: Props) {
+export function AppAvatar({ name, imageUrl, size = 44, style }: Props) {
   const { colors } = useAppTheme();
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
@@ -30,7 +20,7 @@ export function AppAvatar({
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0])
-    .join('')
+    .join("")
     .toUpperCase();
 
   const showImage = Boolean(imageUrl) && failedImageUrl !== imageUrl;
@@ -50,12 +40,45 @@ export function AppAvatar({
       ]}
     >
       {showImage ? (
+        // <Image
+        //   source={{ uri: imageUrl! }}
+        //   style={styles.image}
+        //   resizeMode="cover"
+        //   accessibilityLabel={`${name} profile photo`}
+        //   // onError={() => setFailedImageUrl(imageUrl ?? null)}
+        //   onError={(event) => {
+        //     console.log("[AVATAR IMAGE ERROR]", {
+        //       name,
+        //       imageUrl,
+        //       error: event.nativeEvent.error,
+        //     });
+        //     setFailedImageUrl(imageUrl ?? null);
+        //   }}
+        //   onLoad={() => console.log("[AVATAR IMAGE LOADED]", name, imageUrl)}
+        // />
         <Image
-          source={{ uri: imageUrl! }}
+          source={{
+            uri: imageUrl!,
+            headers: {
+              "User-Agent":
+                "PublicChoice/1.0 (https://github.com/mnssoftcode/public-choice)",
+              Referer: "https://commons.wikimedia.org/",
+            },
+          }}
           style={styles.image}
           resizeMode="cover"
           accessibilityLabel={`${name} profile photo`}
-          onError={() => setFailedImageUrl(imageUrl ?? null)}
+          onError={(event) => {
+            console.error("[AVATAR IMAGE ERROR]", {
+              name,
+              imageUrl,
+              error: event.nativeEvent.error,
+            });
+            setFailedImageUrl(imageUrl ?? null);
+          }}
+          onLoad={() => {
+            console.log("[AVATAR IMAGE LOADED]", name, imageUrl);
+          }}
         />
       ) : (
         <AppText
@@ -65,7 +88,7 @@ export function AppAvatar({
             fontSize: size * 0.32,
           }}
         >
-          {initials || '?'}
+          {initials || "?"}
         </AppText>
       )}
     </View>
@@ -74,12 +97,12 @@ export function AppAvatar({
 
 const styles = StyleSheet.create({
   avatar: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
 });

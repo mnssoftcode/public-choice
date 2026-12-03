@@ -369,7 +369,7 @@ export class PeopleService {
       };
     });
 
-    const { categoryPeople, ...personData } = person;
+    const { categoryPeople: _categoryPeople, ...personData } = person;
 
     return {
       data: {
