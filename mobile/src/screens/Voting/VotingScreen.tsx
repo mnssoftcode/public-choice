@@ -412,7 +412,7 @@ export function VotingScreen() {
         ? `Locked for ${remainingDays} More Days`
         : existingVote
           ? `Confirm Vote Change to ${candidate.name}`
-          : `Cast Official Vote for ${candidate.name}`;
+          : `Confirm Vote for ${candidate.name}`;
 
   return (
     <AppScreen
@@ -430,7 +430,7 @@ export function VotingScreen() {
           />
 
           <AppText variant="mono" tone="muted">
-            ATOMIC BALLOT
+            YOUR VOTE
           </AppText>
         </View>
 
@@ -570,15 +570,15 @@ export function VotingScreen() {
 
           <View style={styles.rulesList}>
             <AppText variant="body" tone="secondary">
-              • One active vote per anonymous account per category.
+              • You can have one active vote in each category.
             </AppText>
 
             <AppText variant="body" tone="secondary">
-              • Selection locks for 7 full days after casting.
+              • Selection locks for 7 full days after casting vote.
             </AppText>
 
             <AppText variant="body" tone="secondary">
-              • Changing after 7 days atomically moves your vote.
+              • After 7 days, you can change your vote. Your new choice replaces the previous one.
             </AppText>
           </View>
         </AppCard>
@@ -604,7 +604,7 @@ export function VotingScreen() {
               { backgroundColor: colors.surfaceMuted },
             ]}
           >
-            <AppBadge label="VOTE RECORDED" tone="success" />
+            <AppBadge label="Vote Confirmed" tone="success" />
             <AppText variant="bodySmall" tone="secondary">
               {successMessage}
             </AppText>

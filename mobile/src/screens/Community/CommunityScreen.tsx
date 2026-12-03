@@ -255,7 +255,7 @@ export function CommunityScreen() {
           <View style={styles.header}>
             <View style={styles.heading}>
               <AppText variant="mono" tone="muted">
-                NO-ADMIN GOVERNANCE
+                Community
               </AppText>
               <AppText variant="display">Proposals</AppText>
             </View>
@@ -389,7 +389,7 @@ export function CommunityScreen() {
                       </View>
 
                       {published ? (
-                        <AppBadge label="PUBLISHED" />
+                        <AppBadge label="Added to Public Choice" />
                       ) : (
                         <View
                           style={[
@@ -430,7 +430,7 @@ export function CommunityScreen() {
                             ? "Automatically Published"
                             : proposal.supportedByUser
                               ? "Supported by Your Anon ID ✓"
-                              : "+ Support Proposal"
+                              : "+ Support this Suggestion"
                       }
                       variant={
                         proposal.supportedByUser || published
@@ -486,7 +486,7 @@ export function CommunityScreen() {
           >
             <View style={styles.modalHeader}>
               <AppText variant="mono" tone="muted">
-                COMMUNITY GOVERNANCE
+                Community Governance
               </AppText>
 
               <Pressable
@@ -565,7 +565,7 @@ export function CommunityScreen() {
 
             {newType === "PERSON" ? (
               <View style={styles.categorySelector}>
-                <AppText variant="bodyMedium">Select Ranking Category</AppText>
+                <AppText variant="bodyMedium">Which category should this person appear in?</AppText>
 
                 {categoryError ? (
                   <AppText variant="caption" tone="muted">
@@ -618,7 +618,7 @@ export function CommunityScreen() {
             ) : null}
 
             <AppInput
-              label="Name / Title"
+              label="Person's Name / Category Name"
               value={newTitle}
               onChangeText={setNewTitle}
               placeholder={
@@ -631,17 +631,17 @@ export function CommunityScreen() {
             />
 
             <AppInput
-              label="Short Context / Description"
+              label="Short Context / Description (optional)"
               value={newDescription}
               onChangeText={setNewDescription}
-              placeholder="Add a short description"
+              placeholder="Share a little about their contribution or why they fit this category."
               multiline
               numberOfLines={3}
               editable={!submitting}
             />
 
             <AppButton
-              title={submitting ? "Submitting..." : "Submit Proposal"}
+              title={submitting ? "Submitting..." : "Submit Suggestion"}
               fullWidth
               size="large"
               disabled={submitting}

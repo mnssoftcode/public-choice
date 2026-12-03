@@ -1,29 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  View,
-  StyleSheet,
-  Pressable,
-} from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, View, StyleSheet, Pressable } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
-import { AppScreen } from '../../components/ui/AppScreen';
-import { AppText } from '../../components/ui/AppText';
-import { AppButton } from '../../components/ui/AppButton';
-import { AppAvatar } from '../../components/ui/AppAvatar';
-import { AppBadge } from '../../components/ui/AppBadge';
-import { AppCard } from '../../components/ui/AppCard';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { SectionHeader } from '../../components/ui/SectionHeader';
-import { PersonRow } from '../../components/domain/PersonRow';
+import { AppScreen } from "../../components/ui/AppScreen";
+import { AppText } from "../../components/ui/AppText";
+import { AppButton } from "../../components/ui/AppButton";
+import { AppAvatar } from "../../components/ui/AppAvatar";
+import { AppBadge } from "../../components/ui/AppBadge";
+import { AppCard } from "../../components/ui/AppCard";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { SectionHeader } from "../../components/ui/SectionHeader";
+import { PersonRow } from "../../components/domain/PersonRow";
 
-import { useAppTheme } from '../../theme/ThemeProvider';
+import { useAppTheme } from "../../theme/ThemeProvider";
 import {
   categoriesApi,
   type Category,
   type CategoryLeaderboardResponse,
-} from '../../services/api/categories';
+} from "../../services/api/categories";
 
 export function CategoryScreen() {
   const router = useRouter();
@@ -41,7 +36,7 @@ export function CategoryScreen() {
     try {
       if (!slug) {
         await Promise.resolve();
-        throw new Error('Category slug is missing.');
+        throw new Error("Category slug is missing.");
       }
 
       const [categoryResponse, leaderboardResponse] = await Promise.all([
@@ -57,9 +52,7 @@ export function CategoryScreen() {
       setLeaderboard(leaderboardResponse);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load this category.',
+        err instanceof Error ? err.message : "Unable to load this category.",
       );
     } finally {
       setLoading(false);
@@ -85,7 +78,7 @@ export function CategoryScreen() {
 
   const openPerson = (personSlug: string) => {
     router.push({
-      pathname: '/person/[slug]',
+      pathname: "/person/[slug]",
       params: {
         slug: personSlug,
         categoryId: slug,
@@ -116,10 +109,12 @@ export function CategoryScreen() {
             color={colors.textMuted}
           />
           <AppText variant="subheading">
-            {error?.includes('404') ? 'Board not found' : 'Unable to load board'}
+            {error?.includes("404")
+              ? "Board not found"
+              : "Unable to load board"}
           </AppText>
           <AppText variant="bodySmall" tone="secondary">
-            {error ?? 'This category may no longer be available.'}
+            {error ?? "This category may no longer be available."}
           </AppText>
 
           <AppButton
@@ -135,7 +130,7 @@ export function CategoryScreen() {
             title="Back to Boards"
             variant="secondary"
             size="small"
-            onPress={() => router.replace('/(tabs)/rankings')}
+            onPress={() => router.replace("/(tabs)/rankings")}
           />
         </View>
       </AppScreen>
@@ -154,10 +149,7 @@ export function CategoryScreen() {
   ];
 
   return (
-    <AppScreen
-      refreshing={refreshing}
-      onRefresh={() => void refreshCategory()}
-    >
+    <AppScreen refreshing={refreshing} onRefresh={() => void refreshCategory()}>
       <View style={styles.container}>
         {/* Top actions */}
         <View style={styles.topActions}>
@@ -165,14 +157,14 @@ export function CategoryScreen() {
             title="← Boards"
             variant="secondary"
             size="small"
-            onPress={() => router.replace('/(tabs)/rankings')}
+            onPress={() => router.replace("/(tabs)/rankings")}
           />
 
           <AppButton
             title="+ Suggest Person"
             variant="secondary"
             size="small"
-            onPress={() => router.push('/(tabs)/propose')}
+            onPress={() => router.push("/(tabs)/propose")}
           />
         </View>
 
@@ -183,14 +175,10 @@ export function CategoryScreen() {
               PUBLIC CHOICE BOARD
             </AppText>
 
-            {category.isFeatured ? (
-              <AppBadge label="FEATURED" />
-            ) : null}
+            {category.isFeatured ? <AppBadge label="FEATURED" /> : null}
           </View>
 
-          <AppText variant="display">
-            Global {category.name}
-          </AppText>
+          <AppText variant="display">{category.name} Rankings</AppText>
 
           {category.description ? (
             <AppText variant="bodySmall" tone="secondary">
@@ -207,7 +195,7 @@ export function CategoryScreen() {
         </View>
 
         {/* Voting information */}
-        <AppCard variant="muted" padding={17} style={styles.ballotCard}>
+        {/* <AppCard variant="muted" padding={17} style={styles.ballotCard}>
           <View style={styles.ballotContent}>
             <AppText variant="mono" tone="muted">
               YOUR BALLOT
@@ -219,15 +207,12 @@ export function CategoryScreen() {
           </View>
 
           <AppBadge label="ACCOUNT SETUP NEXT" />
-        </AppCard>
+        </AppCard> */}
 
         {/* Top three podium */}
         {topThree.length > 0 ? (
           <View style={styles.podiumSection}>
-            <SectionHeader
-              title="Top 3"
-              subtitle="Leading personalities"
-            />
+            <SectionHeader title="Top 3" subtitle="Leading personalities" />
 
             <View
               style={[
@@ -340,9 +325,9 @@ export function CategoryScreen() {
                 <AppText variant="caption" tone="muted">
                   RANK
                 </AppText>
-                <AppText variant="caption" tone="muted">
+                {/* <AppText variant="caption" tone="muted">
                   VOTE SHARE
-                </AppText>
+                </AppText> */}
               </View>
 
               <View style={styles.peopleList}>
@@ -365,10 +350,10 @@ export function CategoryScreen() {
             </>
           ) : people.length === 0 ? (
             <EmptyState
-              title="No ranked personalities yet"
+              title="	No people have been added to this category yet."
               description={`Be the first to nominate someone for ${category.name}.`}
-              actionLabel="Nominate Personality"
-              onAction={() => router.push('/(tabs)/propose')}
+              actionLabel="Suggest a Person"
+              onAction={() => router.push("/(tabs)/propose")}
             />
           ) : (
             <AppText variant="bodySmall" tone="muted">
@@ -379,21 +364,14 @@ export function CategoryScreen() {
 
         {/* Nomination callout */}
         <Pressable
-          onPress={() => router.push('/(tabs)/propose')}
-          style={[
-            styles.callout,
-            { backgroundColor: colors.surfaceMuted },
-          ]}
+          onPress={() => router.push("/(tabs)/propose")}
+          style={[styles.callout, { backgroundColor: colors.surfaceMuted }]}
         >
-          <AppText variant="subheading">
-            Missing someone?
-          </AppText>
+          <AppText variant="subheading">Missing someone?</AppText>
           <AppText variant="bodySmall" tone="secondary">
             Nominate a personality for community support.
           </AppText>
-          <AppText variant="bodyMedium">
-            + Nominate Personality →
-          </AppText>
+          <AppText variant="bodyMedium">+ Nominate Personality →</AppText>
         </Pressable>
       </View>
     </AppScreen>
@@ -406,31 +384,31 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
   heading: {
     gap: 9,
   },
   eyebrow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: 8,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: 2,
   },
   ballotCard: {
     borderRadius: 24,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 12,
   },
   ballotContent: {
@@ -441,9 +419,9 @@ const styles = StyleSheet.create({
     gap: 13,
   },
   legend: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 4,
   },
   peopleList: {
@@ -458,37 +436,37 @@ const styles = StyleSheet.create({
   },
   podium: {
     minHeight: 290,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexDirection: "row",
+    alignItems: "flex-end",
     gap: 8,
   },
   podiumItem: {
     flex: 1,
     minWidth: 0,
-    alignItems: 'center',
+    alignItems: "center",
   },
   podiumIdentity: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     gap: 5,
   },
   podiumSpacer: {
     height: 23,
   },
   podiumName: {
-    width: '100%',
-    textAlign: 'center',
+    width: "100%",
+    textAlign: "center",
     fontSize: 12,
   },
   podiumVotes: {
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 10,
   },
   podiumBlock: {
-    width: '100%',
+    width: "100%",
     marginTop: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
   },
@@ -503,7 +481,7 @@ const styles = StyleSheet.create({
   },
   podiumRank: {
     fontSize: 42,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   callout: {
     padding: 19,
@@ -513,15 +491,15 @@ const styles = StyleSheet.create({
   statusContainer: {
     flex: 1,
     minHeight: 250,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 12,
   },
   errorContainer: {
     flex: 1,
     minHeight: 300,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 14,
   },
 });

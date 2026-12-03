@@ -178,7 +178,7 @@ export function RankingsScreen() {
           style={styles.statsCard}
         >
           <AppText variant="mono" tone="muted">
-            PEOPLE INDEXED
+            People in the Rankings
           </AppText>
 
           <AppText variant="display" style={styles.totalNumber}>

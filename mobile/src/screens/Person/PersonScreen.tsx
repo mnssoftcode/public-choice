@@ -296,7 +296,7 @@ export function PersonScreen() {
             ]}
           >
             <AppText variant="mono" tone="secondary">
-              {activeCategory ? "CATEGORY PROFILE" : "GLOBAL PROFILE"}
+              {activeCategory ? "PROFILE" : "GLOBAL PROFILE"}
             </AppText>
           </View>
         </View>
@@ -337,7 +337,7 @@ export function PersonScreen() {
             </AppText>
           ) : (
             <AppText variant="bodySmall" tone="muted" style={styles.bio}>
-              No biography is available yet.
+              We don't have a biography for this person yet.
             </AppText>
           )}
         </AppCard>
@@ -389,12 +389,12 @@ export function PersonScreen() {
           />
 
           <AppText variant="mono" tone="muted" style={styles.lockNote}>
-            Voting locks your category selection for 7 days.
+            You can change your vote in this category after 7 days.
           </AppText>
         </View>
 
         <View style={styles.footer}>
-          <AppBadge label="LIVE PROFILE" />
+          {/* <AppBadge label="LIVE PROFILE" /> */}
 
           <Pressable onPress={() => router.push("/(tabs)/rankings")}>
             <AppText variant="caption" tone="muted">

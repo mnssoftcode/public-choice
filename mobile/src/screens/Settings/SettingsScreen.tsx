@@ -176,15 +176,15 @@ export function SettingsScreen() {
           <AppText variant="mono" tone="muted">
             PUBLIC CHOICE · ZERO-PII
           </AppText>
-          <AppText variant="display">Anonymous ID</AppText>
+          <AppText variant="display">Your Account</AppText>
         </View>
 
-        <View style={styles.previewRow}>
+        {/* <View style={styles.previewRow}>
           <AppBadge label="LIVE IDENTITY" />
           <AppText variant="caption" tone="muted">
             Connected account
           </AppText>
-        </View>
+        </View> */}
 
         {/* Account identity */}
         <AppCard variant="elevated" padding={20} style={styles.identityCard}>
@@ -276,7 +276,7 @@ export function SettingsScreen() {
         {/* Active ballots */}
         <AppCard variant="elevated" padding={19} style={styles.ballotsCard}>
           <View style={styles.sectionHeader}>
-            <AppText variant="bodyMedium">YOUR ACTIVE BALLOTS</AppText>
+            <AppText variant="bodyMedium">Your Votes</AppText>
 
             <AppText variant="mono" tone="muted">
               {votes.length}
@@ -320,7 +320,7 @@ export function SettingsScreen() {
 
         {/* Governance */}
         <AppCard variant="elevated" padding={19} style={styles.governanceCard}>
-          <AppText variant="bodyMedium">PUBLIC CHOICE GOVERNANCE</AppText>
+          <AppText variant="bodyMedium">How Public Choice Works</AppText>
 
           <View style={styles.governanceRows}>
             <View style={styles.governanceRow}>

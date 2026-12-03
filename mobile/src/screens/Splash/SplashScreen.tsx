@@ -48,11 +48,11 @@ export default function SplashScreen() {
       <View style={styles.container}>
         {/* Edition header */}
         <View style={styles.topBar}>
-          <AppText variant="mono" tone="muted">
+          {/* <AppText variant="mono" tone="muted">
             EDITION 2026
           </AppText>
 
-          <AppBadge label="ZERO-PII PROTOCOL" />
+          <AppBadge label="ZERO-PII PROTOCOL" /> */}
         </View>
 
         {/* Brand introduction */}
@@ -96,8 +96,7 @@ export default function SplashScreen() {
             tone="secondary"
             style={styles.description}
           >
-            Worldwide popularity ranked purely by active community votes.
-            No editors. No registration forms.
+            Discover people and vote for your favourites. Rankings are based on votes from the Public Choice community.
           </AppText>
 
           {/* Anonymous account initialization */}

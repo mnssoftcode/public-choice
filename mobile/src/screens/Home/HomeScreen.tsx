@@ -177,7 +177,7 @@ export function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitle}>
-            <View style={styles.eyebrow}>
+            {/* <View style={styles.eyebrow}>
               <View
                 style={[
                   styles.liveDot,
@@ -188,7 +188,7 @@ export function HomeScreen() {
                 LIVE INDEX
               </AppText>
               <AppBadge label="LIVE" />
-            </View>
+            </View> */}
 
             <AppText variant="display">Public Choice</AppText>
           </View>
@@ -221,7 +221,7 @@ export function HomeScreen() {
             ]}
           >
             <AppText variant="mono" tone="muted">
-              PEOPLE INDEXED
+              People in Public Choice
             </AppText>
 
             <AppText variant="display" style={styles.statNumber}>
@@ -245,7 +245,7 @@ export function HomeScreen() {
               variant="mono"
               style={{ color: colors.onPrimary }}
             >
-              ACTIVE BOARDS
+              Categories
             </AppText>
 
             <AppText
@@ -278,12 +278,12 @@ export function HomeScreen() {
               ]}
             >
               <AppText variant="monoMedium">
-                FEATURED BOARD
+                Featured Category
               </AppText>
             </View>
 
             <AppText variant="mono" tone="muted">
-              LIVE LEADERBOARD
+              LIVE RANKINGS
             </AppText>
           </View>
 
@@ -406,7 +406,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="subheading">
-              Trending Worldwide
+              Most-voted People
             </AppText>
 
             <AppText variant="mono" tone="muted">
@@ -469,17 +469,15 @@ export function HomeScreen() {
             <AppText variant="subheading">
               Community Proposals
             </AppText>
-            <AppBadge label="COMING SOON" />
+            <AppBadge label="Suggestion" />
           </View>
 
           <AppText variant="bodySmall" tone="secondary">
-            Proposal data and community support are not connected to
-            the backend yet. This section will show live proposals
-            when those endpoints are available.
+            See what others are suggesting, support ideas you agree with, or suggest someone new.
           </AppText>
 
           <AppButton
-            title="Open Proposals →"
+            title="Explore Community"
             variant="secondary"
             fullWidth
             onPress={() => router.push('/(tabs)/propose')}
